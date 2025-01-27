@@ -1,10 +1,9 @@
 import dotenv from 'dotenv';
-import { app } from './app.js';
-import connectDB from './database/db.js';
 
-dotenv.config({
-    path: '../env',
-})
+import connectDB from './database/db';
+import { app } from './app'; 
+
+dotenv.config();
 
 
 connectDB()
@@ -13,7 +12,6 @@ connectDB()
             console.log("Error: ", error);
             throw error;
         })
-
         app.listen(process.env.PORT || 8000, () => {
             console.log('App is listening on port:', process.env.PORT || 8000);
         })
