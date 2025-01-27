@@ -7,10 +7,9 @@ import styles from "./Testing.module.css";
 
 function Testing() {
     return (<>
-
-                <h1>Testing Place</h1>
-
-                      {/* Input Field testing for EBM project */}
+      <h1>Testing Place</h1>
+      
+      {/* Input Field testing ~for EBM project */}
       <div>
         <InputField layout="lg" /><br />
         <InputField layout="md" /><br />
