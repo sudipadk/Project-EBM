@@ -1,16 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
 const companySchema= new Schema({
-    // username: {
-    //     type: String,
-    //     lowercase: true,
-    //     required: true,
-    //     unique: true,
-    //     trim: true,
-    //     min: [4, "Username must be atleast 4 character"],
-    //     max: [20, "Username must be atmost 20 character"],
-    //     index: true,
-    // },
 
     email: {
         type: String,
