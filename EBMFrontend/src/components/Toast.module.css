@@ -1,0 +1,93 @@
+.toastContainer {
+  max-width: 45.1rem;
+  width: 100%;
+  padding: var(--s);
+  text-align: justify;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--s);
+  line-height: 150%;
+}
+
+.header > svg {
+  font-size: 2rem;
+  color: var(--neutral70);
+}
+
+.iconXtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+}
+
+.iconXtitle > h2 {
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.32px;
+}
+
+.iconXtitle > svg {
+  font-size: 1.8rem;
+}
+
+.message {
+  padding: 0 var(--m);
+  color: var(--neutral60);
+  letter-spacing: 0.36px;
+  line-height: 150%;
+  font-weight: 400;
+  font-size: 1.8rem;
+}
+
+.success {
+  color: var(--success);
+  background-color: var(--success10);
+  border-left: 2px solid var(--success70);
+}
+
+.fail {
+  color: var(--error);
+  background-color: var(--error10);
+  border-left: 2px solid var(--error70);
+}
+
+.issue {
+  color: var(--warning);
+  background-color: var(--warning10);
+  border-left: 2px solid var(--warning70);
+}
+
+.incomplete {
+  color: var(--information);
+  background-color: var(--information10);
+  border-left: 2px solid var(--information70);
+}
+
+.close {
+  color: var(--neutral70);
+}
+
+/* assuming padding is 12px 454 (breakpoint)+24 */
+@media (max-width: 478px) {
+  .iconXtitle > h2 {
+    font-size: 1.4rem;
+  }
+
+  .message {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 478px) {
+  .iconXtitle > h2 {
+    font-size: 1.4rem;
+  }
+
+  .message {
+    font-size: 1.4rem;
+  }
+}
