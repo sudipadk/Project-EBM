@@ -1,0 +1,26 @@
+{
+  "name": "ebmbackend",
+  "version": "1.0.0",
+  "description": "This is a folder that contains the backend file of Event Management System.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "node",
+    "js",
+    "event",
+    "booking",
+    "system"
+  ],
+  "author": "Sudip Adhikari",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mongoose": "^8.14.0"
+  }
+}
