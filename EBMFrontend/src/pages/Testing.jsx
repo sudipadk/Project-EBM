@@ -1,7 +1,7 @@
-import Button from "../component/Button";
-import InputField from "../component/InputField";
-import PasswordField from "../component/PasswordField";
-import Toast from "../component/Toast";
+import Button from "../components/Button";
+import InputField from "../components/InputField";
+import PasswordField from "../components/PasswordField";
+import Toast from "../components/Toast";
 import styles from "./Testing.module.css";
 
 
