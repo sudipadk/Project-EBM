@@ -5,12 +5,13 @@
 // import Signup from "../features/Auth/SignUpDetails";
 // import styles from "./Testing.module.css";
 
-import SignupDetails from "../features/Auth/SignUpDetails";
+import LoginDetails from "../features/Auth/LoginDetails";
+// import SignupDetails from "../features/Auth/SignUpDetails";
 
 
 function Testing() {
     return (<>
-        <SignupDetails />
+        <LoginDetails />
             </>
     );
 }

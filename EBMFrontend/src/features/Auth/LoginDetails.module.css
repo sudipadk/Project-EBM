@@ -1,87 +1,94 @@
-.mainWrapper {
-    max-width: 160rem;
-    margin: 0 auto;
-    width: 100vw;
-    height: 100vh;
-    background-color: var(--bg);
-    overflow: hidden;
-    position: relative;
-    background: linear-gradient(to right, var(--primary80) 38.4%, var(--bg) 0);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  .mainWrapper .logo {
-    color: var(--bg);
-    font-size: 4.8rem;
-    font-weight: 600;
-    letter-spacing: 1.44px;
-    position: absolute;
-    left: 52px;
-    top: 32px;
-  }
-  
-  .loginWrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14.9rem;
-    height: 100%;
-  }
-  
-  .loginimg {
-    max-width: 57.3rem;
-    height:40.4rem;
-  }
-  
-  .loginContainer {
-    width: 37.4rem;
-  }
-  
-  .loginContainer > h1 {
-    padding-bottom: 1rem;
-    font-size: 3.2rem;
-    font-weight: 600;
-    letter-spacing: 0.64px;
-  }
-  
-  .loginContainer > p:first-of-type {
-    padding-bottom: var(--m);
-    font-size: 1.6rem;
-    letter-spacing: 0.24px;
-    color: var(--neutral70);
-  }
-  
-  .loginContainer > p:last-of-type {
-    letter-spacing: 0.24px;
-    color: var(--neutral60);
-  }
-  
-  .signUpLink {
-    color: var(--accent);
-    font-weight: 500;
-    padding-left: var(--xs);
-    letter-spacing: 0.24px;
-  }
-  
-  .formContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 1.68rem;
-    max-width:35.2rem;
-    padding-bottom: var(--m);
-  }
-  
-  .formContainer > button {
-    margin-top: 2.6rem;
-  }
-  
-  .inputfield {
-    width: 100%;
-  }
-  
-  .requiredAsterisk {
-    color: var(--error);
-    font-size: 1.4rem;
-  }
+.loginContainer{
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loginBox{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+
+}
+
+.loginLeftSection{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: transparent;
+}
+
+.formWrapper{
+  max-width: 400px;
+  width: 100%;
+  background-color: transparent;
+}
+
+.formWrapper >h2 {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+
+.formWrapper >p {
+  font-size: 1rem;
+  margin-bottom: 2rem;
+}
+
+.inputGroup {
+  margin-bottom: 1.5rem;
+}
+
+.inputGroup >label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.loginRightSection{
+  flex: 1;
+  background-color: var(--primary);
+  color: white;
+  z-index: 2;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+  font-size:1.6rem;
+}
+
+.topLogo{
+  position: absolute;
+  top: 1.5rem;
+  right: 2rem;
+  font-size: 2.4rem;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.signupPanel{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+.signupPanel >h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.signupPanel >p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.signupLink{
+  width: fit-content;
+  text-decoration: none;
+}
