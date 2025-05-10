@@ -13,7 +13,7 @@ export default function OrganizationNavbar({ className = "" }) {
   return (
     <nav className={cns(styles.navbar, className)}>
 
-      <Link to="/" className={styles.logo}>BMAP</Link>
+      <Link to="/" className={styles.logo}>EBM</Link>
      
       <div className={styles.searchContainer}>
         <SearchBar />

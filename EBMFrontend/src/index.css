@@ -119,3 +119,8 @@ body {
   height: 100svh;
   width: 100%;
 }
+
+.error{
+  color: hsl(var(--error-hsl));
+  font-size: 1.4rem;
+}

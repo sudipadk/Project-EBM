@@ -1,5 +1,5 @@
-import UserNavbar from "../../component/UserNavbar";
-import NearbyJobs from "./landing/NearbyJobs";
+import UserNavbar from "../../components/UserNavbar";
+// import NearbyJobs from "./landing/NearbyJobs";
 import styles from "./UserLanding.module.css";
 
 export default function UserLanding() {
@@ -10,7 +10,7 @@ export default function UserLanding() {
             <img src="BANNER.svg" />
             </div>
     <section className={styles.sectionWrapper}>
-           <NearbyJobs />
+           {/* <NearbyJobs /> */}
     </section>
     </>
   )

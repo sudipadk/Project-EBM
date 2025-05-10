@@ -1,6 +1,6 @@
-import Button from "../../component/Button";
-import InputField from "../../component/InputField";
-import PasswordField from "../../component/PasswordField";
+import Button from "../../components/Button";
+import InputField from "../../components/InputField";
+import PasswordField from "../../components/PasswordField";
 import styles from "./LoginDetails.module.css";
 
 export default function LoginDetails() {
