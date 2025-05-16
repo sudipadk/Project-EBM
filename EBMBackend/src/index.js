@@ -1,28 +1,75 @@
-import express from 'express';
+// require('dotenv').config({ path: './env' });
+
 import dotenv from 'dotenv';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
+import connectDB from './database/db.js';
+import { app } from './app.js';
 
 
+// import express from 'express';
+// const app= express();
+
+
+dotenv.config({
+    path: '../env',
+})
+
+
+connectDB()
+    .then(() => {
+        app.on("error", () => {
+            console.log("Error: ", error);
+            throw error;
+        })
+
+        app.listen(process.env.PORT || 8000, () => {
+            console.log('App is listening on port:', process.env.PORT || 8000);
+        })
+    })
+    .catch((error) => {
+        console.error("MongoDB connection Failed!!: ", error);
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+import express from 'express';
 const app = express();
 
-app.use(cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true,
-}));
+(async () => {
+    try {
+        await mongoose.connect(`${ process.env.MONGODB_URI } / ${ DB_NAME }`)
+        app.on("error", () => {
+            console.log("Error: ", error);
+            throw error;
+        })
 
+        app.listen(process.env.PORT, () => {
+            console.log(`App is listening on ${ process.env.PORT }`)
+        })
 
-app.use(express.json({ limit: '16kb' }))
-app.use(express.urlencoded({ extended: true, limit: '16kb' }));
-app.use(express.static('public'));
+    }
+    catch (error) {
+    console.log("Error: ", error)
+    throw error;
+}
+}) ()
 
-
-app.use(cookieParser());
-
-//Routes importing
-
-import userRouter  from './routes/user.routes';
-
-app.use('/api/v1/auth',userRouter)
-
-export { app };
+    */

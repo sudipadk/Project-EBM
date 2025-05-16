@@ -1,60 +1,67 @@
 import mongoose from "mongoose";
-import { asyncHandler } from "../utils/asyncHandler";
-import { Request, Response } from "express";
-import { ApiError } from "../utils/ApiError";
-import User from "../models/user.models";
-import { ApiResponse } from "../utils/ApiResponse";
-
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiErrorHandler.js";
+import User from "../models/user.models.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 
 const registerUser = asyncHandler(async (req, res) => {
-        // user sanga magne wala haru yeshma lekhne ho
+    const { username, name, email, password } = req.body;
 
-        const {username,fullName,email,password}=req.body;
+    if ([username, name, email, password].some((field) => field?.trim() === "")) {
+        throw new ApiError(400, "All fields are required.");
+    }
 
-        // check if any field is empty
-        // if((!fullName||!email|| !password)){
-        //     throw new ApiError(400,"Check if any field is empty");
-        // }
+    const existingUser = await User.findOne({
+        $or: [{ username }, { email }],
+    });
 
-        // // check if the user already exists
-        // if( await User.findOne(email)){
-        //     throw new ApiError(400,"User already exists, use new email to create new user.");
-        // }
+    if (existingUser) {
+        throw new ApiError(409, "User with email or username already exists.");
+    }
 
+    const newUser = await User.create({ email, name, password, username });
 
-        //alternate process
+    const createdUser = await User.findById(newUser._id).select("-password -refreshToken");
 
-            if ([username,fullName, email, password].some((field) => field?.trim() === "")) 
-                {
-                    throw new ApiError(400, "All fields are required.");
-                }
+    if (!createdUser) {
+        throw new ApiError(500, "Something went wrong while creating user.");
+    }
 
-            const existingUser = await User.findOne({
-                $or: [{ username }, { email }],
-            });
-
-            if (existingUser) {
-                throw new ApiError(409, "User with email or username already exists.");
-            }
-
-        // else create new user
-        const newUser = await User.create({
-            email,
-            fullName,
-            password,
-            username: username,
-        }
-        ); //req.body ma hamile top mai needed fields haru lai store gareko xam
-
-        //check if creation is failed.
-        const createdUser = await User.findById(newUser._id).select("-password -refreshToken")
-
-            if(!createdUser){
-                throw new ApiError(500,"something went wrong while creating user.")
-            }   
-            return res.status(201).json(
-                new ApiResponse(200,"Created user successfully")
-            )
+    return res.status(201).json(new ApiResponse(200, "Created user successfully"));
 });
 
-export {registerUser};
+const loginUser = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        throw new ApiError(400, "Email and password are required");
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        throw new ApiError(401, "User invalid credentials");
+    }
+
+    const isPasswordCorrect = await user.correctPassword(password, user.password);
+
+    if (!isPasswordCorrect) {
+        throw new ApiError(401, "password invalid credentials");
+    }
+
+    // You can generate access/refresh token here and send it if needed.
+    // For now just return a success response.
+
+    return res.status(200).json(
+        new ApiResponse(200, "Login successful", {
+            user: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                username: user.username,
+            },
+        })
+    );
+});
+
+export { registerUser, loginUser };

@@ -1,5 +1,5 @@
 import mongoose,{Schema} from "mongoose";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 
 const userSchema = new Schema({
@@ -19,7 +19,7 @@ const userSchema = new Schema({
     unique: true,
     required: true,
   },
-  fullName: {
+  name: {
     type: String,
     required: true,
     trim: true,
@@ -27,8 +27,9 @@ const userSchema = new Schema({
   },
   phone: {
     type: String,
-    required: true,
     trim: true,
+    default: "",
+    sparse: true,
   },
   password: {
     type: String,
@@ -38,13 +39,13 @@ const userSchema = new Schema({
   },
   address: {
     type: String,
-    required: true,
     trim: true,
     index: true,
+    default:"",
   },
   profileImg: {
     type: String,
-    required: true,
+    default:""
   },
   refreshToken: {
     type: String,
@@ -58,7 +59,6 @@ userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
-
 
 userSchema.methods.correctPassword = async function (candidatePassword, userPassword) {
   return await bcrypt.compare(candidatePassword, userPassword);
@@ -81,4 +81,5 @@ userSchema.methods.changedPasswordAfter = function (JWTTimestamp) {
 };
 
 const User = mongoose.model("User", userSchema);
-module.exports = User;
+
+export default User;

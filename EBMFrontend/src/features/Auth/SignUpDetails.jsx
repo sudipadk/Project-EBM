@@ -5,27 +5,45 @@ import PasswordField from "../../components/PasswordField";
 import Button from "../../components/Button";
 import { apiSignup } from "../../services/apiAuth";
 import styles from "./SignUpDetails.module.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 export default function Signup() {
   const { register, handleSubmit, formState: { errors }, getValues } = useForm();
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const signup = async (data) => {
+    console.log("Form Data Submitted:", data);
     setError("");
     if (data.password !== data.confirmpassword) {
       setError("Passwords do not match.");
+      toast.error("Passwords do not match.", {
+        autoClose: 5000,
+        position: "top-right",
+      });
       return;
     }
 
     try {
       const user = await apiSignup({
-        name: `${data.username}`,
+        name: `${data.fullName}`,
+        username:`${data.username}`,
         email: data.email,
         password: data.password,
-        confirmpassword: data.confirmpassword
       });
       console.log("Signup successful!", user);
+
+      // Show success message
+      toast.success("Signup successful! Redirecting to login...", {  
+        autoClose: 2000,
+        position: "top-right",
+      });
+      setTimeout(() => {
+        navigate("/login");
+      }, 300);
+
+
     } catch (error) {
       console.error("Signup failed", error);
       const errorMessage = error.response?.data?.message || "Something went wrong during signup.";
@@ -54,28 +72,47 @@ export default function Signup() {
           <h1>Create Your Account</h1>
           <p>Sign up now to easily start managing your events efficiently</p>
 
+          <div className={styles.inputfield}>
+            <label htmlFor="fullName">
+              Name<span className={styles.requiredAsterisk}>*</span>
+            </label>
+            <InputField
+              {...register("fullName", {
+                required: "Name is required",
+                minLength: { value: 3, message: "Min 3 characters" },
+                pattern: {
+                  value: /^[a-zA-Z\s]+$/,
+                  message: "Only letters allowed",
+                },
+              })}
+              id="fullName"
+              placeholder="Enter your full name"
+            />
+            <span className={styles.error}>{errors?.fullName?.message}</span>
+          </div>
+
             <div className={styles.inputfield}>
               <label htmlFor="username">
-                 Name<span className={styles.required}>*</span>
+                 Username<span className={styles.requiredAsterisk}>*</span>
               </label>
               <InputField
                 {...register("username", {
-                  required: "Last name is required",
+                  required: "Username is required",
                   minLength: { value: 3, message: "Min 3 characters" },
                   pattern: {
-                    value: /^[a-zA-Z\s]+$/,
-                    message: "Only letters allowed",
+                    value: /^[a-zA-Z0-9\s]+$/,
+                    message: "No alphanumerics are allowed.",
                   },
                 })}
                 id="username"
-                placeholder="Enter your last name"
+                placeholder="Enter your username"
               />
-              <span className={styles.error}>{errors?.lastname?.message}</span>
+              <span className={styles.error}>{errors?.username?.message}</span>
             </div>
 
           <div className={styles.inputfield}>
             <label htmlFor="email">
-              E-mail<span className={styles.required}>*</span>
+              E-mail<span className={styles.requiredAsterisk}>*</span>
             </label>
             <InputField
               {...register("email", {
@@ -94,7 +131,7 @@ export default function Signup() {
 
           <div className={styles.inputfield}>
             <label htmlFor="password">
-              Password<span className={styles.required}>*</span>
+              Password<span className={styles.requiredAsterisk}>*</span>
             </label>
             <PasswordField
               {...register("password", {
@@ -110,7 +147,7 @@ export default function Signup() {
 
           <div className={styles.inputfield}>
             <label htmlFor="confirmpassword">
-              Confirm Password<span className={styles.required}>*</span>
+              Confirm Password<span className={styles.requiredAsterisk}>*</span>
             </label>
             <PasswordField
               {...register("confirmpassword", {
@@ -128,6 +165,7 @@ export default function Signup() {
           {error && <p className={styles.error}>{error}</p>}
 
           <Button type="submit" layout="fw">Sign up</Button>
+          
 
           <p className={styles.MobileLoginRedirect}>
             Already have an account?{" "}

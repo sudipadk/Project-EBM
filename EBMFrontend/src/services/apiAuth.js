@@ -1,8 +1,8 @@
-import axios from 'axios'
+import axios from 'axios';
 
 export const apiSignup = async (userData) => {
   try {
-    const response = await axios.post("http://localhost:5000/users/api/v1/auth/signup", userData);
+    const response = await axios.post("http://localhost:4000/api/v1/users/register-user", userData);
     return response.data;
   } catch (error) {
     if (error.response) {
@@ -14,15 +14,16 @@ export const apiSignup = async (userData) => {
   }
 };
 
-
-// Login
-/* export async function apiLogin(data) {
-    const response = await axios.post("/api/v1/auth/login", data);
+export const apiLogin = async (credentials) => {
+  try {
+    const response = await axios.post("http://localhost:4000/api/v1/users/login", credentials);
     return response.data;
+  } catch (error) {
+    if (error.response) {
+      console.error("Login error from backend:", error.response);
+      throw error;
+    } else {
+      throw new Error("Network error or server is down");
+    }
   }
-  
-  // Signup
-  export async function apiSignup(data) {
-    const response = await axios.post("http://localhost:5000/users/api/v1/auth/signup", data);
-    return response.data;
-  } */
+};

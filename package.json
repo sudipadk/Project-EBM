@@ -1,0 +1,7 @@
+{
+    "scripts": {
+      "client": "cd EBMFrontend && npm run dev",
+      "server": "cd EBMBackend && npm run dev",
+      "dev": "concurrently \"npm run server\" \"npm run client\""
+    }
+  }
