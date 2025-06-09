@@ -1,4 +1,7 @@
 import mongoose, { Schema } from "mongoose";
+import User  from "./user.models.js";
+import  {Company}  from "./company.models.js";
+
 
 const eventSchema = new Schema(
   {
@@ -35,6 +38,23 @@ const eventSchema = new Schema(
     endTime: {
       type: String,
       required: true,
+    },
+    // In your event.model.js
+    price: {
+      type: Number,
+      default: 0
+    },
+    eventType: {
+      type: String,
+      enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar"],
+      required: true
+    },
+    tags: [{
+      type: String
+    }],
+    views: {
+      type: Number,
+      default: 0
     },
     banner: {
       type: String, // URL of banner image (Cloudinary)

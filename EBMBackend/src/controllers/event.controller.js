@@ -1,4 +1,4 @@
-import { Event } from "../models/event.model.js";
+import { Event } from "../models/event.models.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -140,10 +140,93 @@ const deleteEvent = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, {}, "Event deleted successfully."));
 });
 
+const searchEvents = asyncHandler(async (req, res) => {
+  const {
+    query,
+    location,
+    minPrice,
+    maxPrice,
+    eventTypes,
+    tags, // Add support if needed
+  } = req.query;
+
+  const filter = {};
+
+  // Handle search query
+  if (query && query.trim() !== "") {
+    filter.$or = [
+      { eventTitle: { $regex: query.trim(), $options: "i" } },
+      { eventDescription: { $regex: query.trim(), $options: "i" } },
+      { address: { $regex: query.trim(), $options: "i" } },
+    ];
+  }
+
+  // Handle location filter
+  if (location && location.trim() !== "") {
+    if (filter.$or) {
+      filter.$and = [
+        { $or: filter.$or },
+        { address: { $regex: location.trim(), $options: "i" } },
+      ];
+      delete filter.$or;
+    } else {
+      filter.address = { $regex: location.trim(), $options: "i" };
+    }
+  }
+
+  // Handle price range
+  if (
+    (minPrice && minPrice.trim() !== "") ||
+    (maxPrice && maxPrice.trim() !== "")
+  ) {
+    filter.price = {};
+    if (minPrice && minPrice.trim() !== "") {
+      filter.price.$gte = Number(minPrice);
+    }
+    if (maxPrice && maxPrice.trim() !== "") {
+      filter.price.$lte = Number(maxPrice);
+    }
+  }
+
+  // Handle event types (array or comma-separated string)
+  if (eventTypes && eventTypes.trim() !== "") {
+    const typesArray = Array.isArray(eventTypes)
+      ? eventTypes
+      : eventTypes.split(",").map((type) => type.trim());
+    filter.eventType = { $in: typesArray };
+  }
+
+  // OPTIONAL: Handle tags
+  if (tags && tags.trim() !== "") {
+    const tagsArray = Array.isArray(tags)
+      ? tags
+      : tags.split(",").map((tag) => tag.trim());
+    filter.tags = { $in: tagsArray };
+  }
+
+  // Query the database
+  const events = await Event.find(filter)
+    .populate({
+      path: "createdBy.id",
+      select: "name email",
+    })
+    .sort({ createdAt: -1 });
+
+  console.log("Search filter:", JSON.stringify(filter, null, 2));
+  console.log("Query Params:", req.query);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, events, "Events filtered successfully."));
+});
+
+
+
 export {
   createEvent,
   getAllEvents,
   getSingleEvent,
   updateEvent,
   deleteEvent,
+  searchEvents
 };

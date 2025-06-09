@@ -1,7 +1,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
-* {
+*{
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -16,6 +16,32 @@ body {
   font-family: "Poppins", serif;
   letter-spacing: 0.24px;
   position: relative;
+}
+
+button{
+  font-family: Poppins;
+}
+
+label{
+  color:var(--neutral90);
+  font-size:1.4rem;
+  padding-bottom:var(--s);
+  display: block;
+  font-weight: 500;
+}
+
+input{
+  caret-color:var(--secondary90);
+}
+
+input::placeholder{
+  font-size:1.2rem;
+  font-family: "Poppins", serif;
+  color:var(--neutral30);
+}
+
+.requiredAsterisk{
+  color:red;
 }
 
 :root {
@@ -56,6 +82,10 @@ body {
   --secondary: hsl(var(--secondary-hsl));
   --neutral: hsl(var(--neutral-hsl));
   --accent: hsl(var(--accent-hsl));
+  --error:hsl(var(--error-hsl));
+  --warning:hsl(var(--warning-hsl));
+  --success:hsl(var(--success-hsl));
+  --information:hsl(var(--information-hsl));
 
   --primary5: hsl(var(--primary-hsl), 5%);
   --primary10: hsl(var(--primary-hsl), 10%);
@@ -109,21 +139,34 @@ body {
   --xxxl: 7.2rem;
 
   /* widths and heights */
-/*   --max-width: 150rem;
-  --nav-height: 5.3rem; */
-}
-
-.full-and-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  gap: 1rem;
-  height: 100svh;
-  width: 100%;
-}
-
-.error{
-  color: hsl(var(--error-hsl));
-  font-size: 1.4rem;
-}
+  /* heading sizes */
+    /* heading sizes */
+    h1{
+      letter-spacing: 0.96px;
+      font-size: var(--l);
+      }
+  
+      h2{
+        letter-spacing: 0.72px;
+        font-size: var(--m);
+        }
+  
+    /* widths and heights */
+  --max-width: 124.1rem;
+  --nav-height: 5.6rem;
+  }
+  
+  .full-and-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100svh;
+    width: 100%;
+  }
+  
+  .requiredAsterisk {
+    color: var(--error);
+    font-size: 1.4rem;
+  }

@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
-import Testing from './pages/Testing';
+// import Testing from './pages/Testing';
 import HomePage from './pages/User/HomePage';
 import Login from './pages/Login'
 import SignUp from './pages/SignUp';
@@ -11,6 +11,8 @@ import CompanyProfileView from './pages/Organization/CompanyProfileView';
 import AddEvent from './features/User/Event/AddEvent';
 import EventList from './features/User/Event/EventList';
 import EventDetails from './features/User/Event/EventDetails';
+import ChooseRole from './pages/ChooseRole';
+import Search from './features/User/Search/Search';
 
 function App() {
   return (
@@ -32,21 +34,25 @@ function App() {
       <BrowserRouter>
         <Routes>
 
+          <Route path="/choose-role" element={<ChooseRole />} />
+
           {/* USER ///MODIFY LATER WITH NAVBARS AND STUFF WRAPPING MAYBE*/}
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<SignUp />} />
+          <Route path="/user/login" element={<Login />} />
+          <Route path="/user/signup" element={<SignUp />} />
           <Route path="/add-event" element={<AddEvent/>} />
           <Route path="/events" element={<EventList/>} />
-          <Route path="/eventList" element={<EventDetails />} />
-          
-          <Route path="/test" element={<Testing />} />
+          <Route path="/event/event-details" element={<EventDetails />} />
+          <Route path="/search" element={<Search />} />
+          {/* <Route path="/test" element={<Testing />} /> */}
 
           {/* ORGANIZATION */}
-          <Route path="/org" element={<DashboardPage />} />
+          <Route path="/org/login" element={<Login />} />
+          <Route path="/org/signup" element={<SignUp />} />
+          <Route path="/org/" element={<DashboardPage />} />
           <Route path="/orgprofile" element={<ProfilePage />} />
           <Route path="/cmpprofile" element={<CompanyProfileView />} />
-          <Route path="/org/add-event" element={<AddEvent/>} />
+          {/* <Route path="/org/add-event" element={<AddEvent/>} /> */}
           {/* NOT FOUND */}
           <Route path="*" element={<NotFound />} />
 

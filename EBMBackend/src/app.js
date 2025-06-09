@@ -22,9 +22,10 @@ app.use(cookieParser());
 
 //Routes importing
 import userRouter from './routes/user.routes.js';
-
+import eventRouter from './routes/event.routes.js';
 
 // routes using
 app.use("/api/v1/users",userRouter);
+app.use("/api/v1/events",eventRouter);
 
 export { app };
