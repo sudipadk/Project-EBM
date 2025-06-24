@@ -20,6 +20,10 @@ app.use(express.static('public'));
 app.use(cookieParser());
 
 
+// console.log("ACCESS_TOKEN_EXPIRY =", process.env.ACCESS_TOKEN_EXPIRY);
+// console.log("REFRESH_TOKEN_EXPIRY =", process.env.REFRESH_TOKEN_EXPIRY);
+
+
 //Routes importing
 import userRouter from './routes/user.routes.js';
 import eventRouter from './routes/event.routes.js';

@@ -123,7 +123,7 @@ export const generateAccessAndRefreshToken = async (id, role = "user") => {
   };
 
   const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
-    expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "15m",
+    expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "2h",
   });
 
   const refreshToken = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, {

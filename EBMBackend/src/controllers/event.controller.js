@@ -27,6 +27,9 @@ const createEvent = asyncHandler(async (req, res) => {
     endDate,
     startTime,
     endTime,
+    price,
+    eventType,
+    tags,
   } = req.body;
 
   if (
@@ -36,12 +39,23 @@ const createEvent = asyncHandler(async (req, res) => {
     !startDate ||
     !endDate ||
     !startTime ||
-    !endTime
+    !endTime ||
+    !eventType
   ) {
-    throw new ApiError(400, "All fields are required.");
+    throw new ApiError(400, "All required fields must be provided.");
   }
 
   const bannerUrl = await uploadBanner(req.file);
+
+  // Parse and normalize tags
+  let tagList = [];
+  if (tags) {
+    if (Array.isArray(tags)) {
+      tagList = tags;
+    } else if (typeof tags === "string") {
+      tagList = tags.split(",").map((t) => t.trim());
+    }
+  }
 
   const newEvent = await Event.create({
     eventTitle,
@@ -51,10 +65,13 @@ const createEvent = asyncHandler(async (req, res) => {
     endDate,
     startTime,
     endTime,
+    price: Number(price) || 0,
+    eventType,
+    tags: tagList,
     banner: bannerUrl,
     createdBy: {
-      id: req.user._id,
-      role: req.user.role,
+      id: req.account._id,
+      role: req.role === "user" ? "User" : req.role === "company" ? "Company" : req.role,
     },
   });
 
@@ -62,6 +79,7 @@ const createEvent = asyncHandler(async (req, res) => {
     .status(201)
     .json(new ApiResponse(201, newEvent, "Event created successfully."));
 });
+
 
 // GET ALL EVENTS
 const getAllEvents = asyncHandler(async (req, res) => {
