@@ -27,7 +27,7 @@ export default function OrganizationNavbar({ className = "" }) {
 
         <div className={styles.navItem}>
           <IconPeoplePlus />
-          <span className={styles.navItemText}>People</span>
+          <span className={styles.navItemText}>Events</span>
         </div>
 
         <Link to="/orgprofile" className={styles.navItem}>

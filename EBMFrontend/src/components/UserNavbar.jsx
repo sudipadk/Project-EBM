@@ -20,9 +20,9 @@ export default function UserNavbar({ className = "" }) {
       </div>
 
       <div className={styles.navActions}>
-      <Link to="/jobs" className={styles.navItem}>
+      <Link to="/events" className={styles.navItem}>
           <IconBag />
-          <span className={styles.navItemText}>Jobs</span>
+          <span className={styles.navItemText}>Events</span>
         </Link>
 
         <div className={styles.navItem}>

@@ -69,11 +69,13 @@ const eventSchema = new Schema(
       role: {
         type: String,
         required: true,
-        enum: ["user", "company"],
+        enum: ["User", "Company"],
       },
     },
   },
   { timestamps: true }
 );
 
-export const Event = mongoose.model("event", eventSchema);
+const Event = mongoose.model("Event", eventSchema);
+
+export default Event;

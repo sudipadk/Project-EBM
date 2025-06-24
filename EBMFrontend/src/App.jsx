@@ -1,26 +1,40 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
-// import Testing from './pages/Testing';
-import HomePage from './pages/User/HomePage';
-import Login from './pages/Login'
-import SignUp from './pages/SignUp';
-import NotFound from './pages/NotFound';
-import DashboardPage from './pages/Organization/DashboardPage';
-import ProfilePage from './pages/Organization/ProfilePage';
-import CompanyProfileView from './pages/Organization/CompanyProfileView';
-import AddEvent from './features/User/Event/AddEvent';
-import EventList from './features/User/Event/EventList';
-import EventDetails from './features/User/Event/EventDetails';
-import ChooseRole from './pages/ChooseRole';
-import Search from './features/User/Search/Search';
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./context/ProtectedRoute"; // 👈 Import your ProtectedRoute
+
+// Public Pages
+import HomePage from "./pages/User/HomePage";
+import Login from "./pages/Login";
+import SignUp from "./pages/SignUp";
+import ChooseRole from "./pages/ChooseRole";
+import NotFound from "./pages/NotFound";
+import Unauthorized from "./pages/Unauthorized";
+
+// User Features
+import EventList from "./features/User/Event/EventList";
+import EventDetails from "./features/User/Event/EventDetails";
+import AddEvent from "./features/User/Event/AddEvent";
+import PostEvent from "./features/User/Event/PostEvent";
+import Search from "./features/User/Search/Search";
+
+// Organization Pages
+import DashboardPage from "./pages/Organization/DashboardPage";
+import ProfilePage from "./pages/Organization/ProfilePage";
+import CompanyProfileView from "./pages/Organization/CompanyProfileView";
+
+// Admin Pages
+import AdminLogin from "./pages/Admin/AdminLoginDetails";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
+import UserManagement from "./pages/Admin/UserManagement";
+import ViewUserDetails from "./pages/Admin/ViewUserDetails";
 
 function App() {
   return (
-    <div>
-
+    <>
       <ToastContainer
         position="top-right"
-        autoClose={5000} // 5 seconds
+        autoClose={5000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick
@@ -30,35 +44,50 @@ function App() {
         theme="light"
       />
 
-
       <BrowserRouter>
-        <Routes>
+        <AuthProvider>
+          <Routes>
+            {/* ✅ Public Routes */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/choose-role" element={<ChooseRole />} />
+            {/* <Route path="/login" element={<Login />} /> */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            {/* <Route path="/org/signup" element={<SignUp />} /> */}
+            <Route path="/unauthorized" element={<Unauthorized />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/events" element={<EventList />} />
+            <Route path="/event/event-details" element={<EventDetails />} />
 
-          <Route path="/choose-role" element={<ChooseRole />} />
+            {/* ✅ Protected User Routes */}
+            <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
+              <Route path="/add-event" element={<AddEvent />} />
+              <Route path="/postEvent" element={<PostEvent />} />
+            </Route>
+              {/* Add more user-specific protected routes here */}
 
-          {/* USER ///MODIFY LATER WITH NAVBARS AND STUFF WRAPPING MAYBE*/}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/user/login" element={<Login />} />
-          <Route path="/user/signup" element={<SignUp />} />
-          <Route path="/add-event" element={<AddEvent/>} />
-          <Route path="/events" element={<EventList/>} />
-          <Route path="/event/event-details" element={<EventDetails />} />
-          <Route path="/search" element={<Search />} />
-          {/* <Route path="/test" element={<Testing />} /> */}
+            {/* ✅ Protected Organization Routes */}
+            <Route element={<ProtectedRoute allowedRoles={["company"]} />}>
+              <Route path="/org" element={<DashboardPage />} />
+              <Route path="/orgprofile" element={<ProfilePage />} />
+              <Route path="/cmpprofile" element={<CompanyProfileView />} />
+              {/* Add more org-only routes here */}
+            </Route>
 
-          {/* ORGANIZATION */}
-          <Route path="/org/login" element={<Login />} />
-          <Route path="/org/signup" element={<SignUp />} />
-          <Route path="/org/" element={<DashboardPage />} />
-          <Route path="/orgprofile" element={<ProfilePage />} />
-          <Route path="/cmpprofile" element={<CompanyProfileView />} />
-          {/* <Route path="/org/add-event" element={<AddEvent/>} /> */}
-          {/* NOT FOUND */}
-          <Route path="*" element={<NotFound />} />
+            {/* ✅ Protected Admin Routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/user-management" element={<UserManagement />} />
+              <Route path="/admin/single-user-details" element={<ViewUserDetails />} />
+            </Route>
 
-        </Routes>
+            {/* ✅ 404 Not Found */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
-    </div>
+    </>
   );
 }
 

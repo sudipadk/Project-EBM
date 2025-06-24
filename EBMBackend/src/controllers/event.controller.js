@@ -1,19 +1,19 @@
-import { Event } from "../models/event.models.js";
+import Event  from "../models/event.models.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import cloudinary from "../utils/Cloudinary.js"; // Cloudinary configured instance
+import cloudinary from "../utils/Cloudinary.js";
 import fs from "fs";
 
-// Helper to upload banner and remove local file
+// Upload event banner image to Cloudinary
 async function uploadBanner(file) {
   if (!file) return null;
 
   const result = await cloudinary.uploader.upload(file.path, {
     folder: "event_banners",
   });
-  fs.unlinkSync(file.path); // remove temp local file
 
+  fs.unlinkSync(file.path); // delete local file
   return result.secure_url;
 }
 
@@ -54,7 +54,7 @@ const createEvent = asyncHandler(async (req, res) => {
     banner: bannerUrl,
     createdBy: {
       id: req.user._id,
-      role: req.user.role, // "user" or "company"
+      role: req.user.role,
     },
   });
 
@@ -65,16 +65,16 @@ const createEvent = asyncHandler(async (req, res) => {
 
 // GET ALL EVENTS
 const getAllEvents = asyncHandler(async (req, res) => {
-  // You can implement filtering here based on query params if needed
-
   const events = await Event.find()
     .populate({
       path: "createdBy.id",
-      select: "name email", // adapt to user/company schema
+      select: "name email",
     })
     .sort({ createdAt: -1 });
 
-  return res.status(200).json(new ApiResponse(200, events, "All events fetched."));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, events, "All events fetched."));
 });
 
 // GET SINGLE EVENT BY ID
@@ -90,7 +90,9 @@ const getSingleEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  return res.status(200).json(new ApiResponse(200, event, "Event fetched successfully."));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, event, "Event fetched successfully."));
 });
 
 // UPDATE EVENT
@@ -102,12 +104,10 @@ const updateEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  // Authorization check: Only creator can update
   if (!event.createdBy.id.equals(req.user._id)) {
     throw new ApiError(403, "You are not authorized to update this event.");
   }
 
-  // Handle banner update
   let bannerUrl = event.banner;
   if (req.file) {
     bannerUrl = await uploadBanner(req.file);
@@ -118,7 +118,9 @@ const updateEvent = asyncHandler(async (req, res) => {
 
   await event.save();
 
-  return res.status(200).json(new ApiResponse(200, event, "Event updated successfully."));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, event, "Event updated successfully."));
 });
 
 // DELETE EVENT
@@ -130,96 +132,76 @@ const deleteEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  // Authorization check: Only creator can delete
   if (!event.createdBy.id.equals(req.user._id)) {
     throw new ApiError(403, "You are not authorized to delete this event.");
   }
 
   await Event.findByIdAndDelete(id);
 
-  return res.status(200).json(new ApiResponse(200, {}, "Event deleted successfully."));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Event deleted successfully."));
 });
 
+// SEARCH EVENTS
 const searchEvents = asyncHandler(async (req, res) => {
-  const {
-    query,
-    location,
-    minPrice,
-    maxPrice,
-    eventTypes,
-    tags, // Add support if needed
-  } = req.query;
+  const { searchQuery, locationQuery, minPrice, maxPrice, eventType, eventLocation } = req.query;
 
+  // Build filter object
   const filter = {};
 
-  // Handle search query
-  if (query && query.trim() !== "") {
+  if (searchQuery) {
     filter.$or = [
-      { eventTitle: { $regex: query.trim(), $options: "i" } },
-      { eventDescription: { $regex: query.trim(), $options: "i" } },
-      { address: { $regex: query.trim(), $options: "i" } },
+      { eventTitle: { $regex: searchQuery, $options: "i" } },
+      { eventDescription: { $regex: searchQuery, $options: "i" } },
+      { address: { $regex: searchQuery, $options: "i" } },
     ];
   }
 
-  // Handle location filter
-  if (location && location.trim() !== "") {
-    if (filter.$or) {
-      filter.$and = [
-        { $or: filter.$or },
-        { address: { $regex: location.trim(), $options: "i" } },
-      ];
-      delete filter.$or;
-    } else {
-      filter.address = { $regex: location.trim(), $options: "i" };
-    }
+  if (locationQuery) {
+    filter.address = { $regex: locationQuery, $options: "i" };
   }
 
-  // Handle price range
-  if (
-    (minPrice && minPrice.trim() !== "") ||
-    (maxPrice && maxPrice.trim() !== "")
-  ) {
+  if (minPrice || maxPrice) {
     filter.price = {};
-    if (minPrice && minPrice.trim() !== "") {
-      filter.price.$gte = Number(minPrice);
-    }
-    if (maxPrice && maxPrice.trim() !== "") {
-      filter.price.$lte = Number(maxPrice);
-    }
+    if (minPrice) filter.price.$gte = Number(minPrice);
+    if (maxPrice) filter.price.$lte = Number(maxPrice);
   }
 
-  // Handle event types (array or comma-separated string)
-  if (eventTypes && eventTypes.trim() !== "") {
-    const typesArray = Array.isArray(eventTypes)
-      ? eventTypes
-      : eventTypes.split(",").map((type) => type.trim());
-    filter.eventType = { $in: typesArray };
+  if (eventType) {
+    const types = Array.isArray(eventType) ? eventType : [eventType];
+    filter.eventType = { $in: types };
   }
 
-  // OPTIONAL: Handle tags
-  if (tags && tags.trim() !== "") {
-    const tagsArray = Array.isArray(tags)
-      ? tags
-      : tags.split(",").map((tag) => tag.trim());
-    filter.tags = { $in: tagsArray };
+  if (eventLocation) {
+    const locations = Array.isArray(eventLocation) ? eventLocation : [eventLocation];
+    filter.address = filter.address
+      ? { $regex: filter.address.$regex, $options: "i", $in: locations }
+      : { $in: locations };
   }
 
-  // Query the database
-  const events = await Event.find(filter)
-    .populate({
-      path: "createdBy.id",
-      select: "name email",
-    })
-    .sort({ createdAt: -1 });
-
-  console.log("Search filter:", JSON.stringify(filter, null, 2));
-  console.log("Query Params:", req.query);
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, events, "Events filtered successfully."));
+  try {
+    const events = await Event.find(filter).sort({ createdAt: -1 });
+    return res.status(200).json(new ApiResponse(200, events, `Found ${events.length} events`));
+  } catch (error) {
+    console.error("Error in searchEvents:", error);
+    throw new ApiError(500, "Server error while searching events");
+  }
 });
 
+
+// const searchEvents = asyncHandler(async (req, res) => {
+//   try {
+//     const response = await event.find();
+//     return res.status(200).json({data: response});
+
+
+//   } catch (error) {
+//     console.error("Error in searchEvents:", error);
+//     throw new ApiError(500, "Error searching events");
+//     // return res.status(500)
+//   }
+// });
 
 
 export {
@@ -228,5 +210,5 @@ export {
   getSingleEvent,
   updateEvent,
   deleteEvent,
-  searchEvents
+  searchEvents,
 };
