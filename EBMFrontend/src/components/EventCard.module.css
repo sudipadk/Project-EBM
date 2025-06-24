@@ -1,0 +1,121 @@
+/* EventCard.module.css */
+.cardLink {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+
+.mainWrapper {
+    width: 100%;
+    height:fit-content;
+    background-color: var(--bg60);
+    border: 1px solid var(--neutral20);
+    border-radius: var(--s);
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    /* border: 2px solid red; */
+  }
+  
+  .shrinkWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+  
+  .mainWrapper:hover {
+    background-color: var(--neutal10);
+  }
+  
+  .shrinkWrapper:hover {
+    scale: 0.95;
+    gap: 1rem;
+  }
+  
+  .topMainWrapper {
+    display: flex;
+    gap: 1.2rem;
+  }
+  
+  .topLWrapper {
+    padding: 0.8rem 0;
+  }
+  
+  .topRWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  
+  .topRWrapper > h1 {
+    font-size: 1.6rem;
+  }
+  
+  .topRWrapper > h2 {
+    font-size: 1.4rem;
+    font-weight: 400;
+  }
+  
+  .topLWrapper > img {
+    width: 4rem;
+    height: 4rem;
+  }
+  
+  .tagsWrapper {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3rem;
+    padding: 0.4rem 0.8rem;
+    color: var(--neutral50);
+    white-space: nowrap;
+  }
+  
+  .tagsWrapper > svg {
+    font-size: 2rem;
+  }
+  
+  .tagsWrapper h3 {
+    font-size: 1.2rem;
+    font-weight: 400;
+  }
+  
+  /* bottom wrapper */
+  .bottomMainWrapper {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .bottomLWrapper,
+  .bottomRWrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  
+  .bottomLWrapper > h3 {
+    color: var(--accent);
+  }
+  
+  .bottomRWrapper > svg,
+  .bottomLWrapper > svg {
+    font-size: 2rem;
+  }
+  
+  .bottomLWrapper {
+    color: var(--accent);
+  }
+  
+  .bottomRWrapper {
+    color: var(--neutral50);
+  }
+  
+  .bottomLWrapper > h3,
+  .bottomRWrapper > h3 {
+    font-weight: 500;
+    font-size: 1.2rem;
+  }
+  
