@@ -1,0 +1,45 @@
+.layout {
+    display: flex;
+    background-color: var(--bg);
+    min-height: 100vh;
+  }
+  
+  /* Main content sits next to fixed sidebar */
+  .content {
+    margin-left: 22rem; /* same as sidebar width */
+    padding: var(--l);
+    width: 100%;
+  }
+  
+  h1 {
+    font-size: 2.4rem;
+    color: var(--primary);
+    margin-bottom: var(--m);
+  }
+  
+  .userTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+    background-color: white;
+    border: 1px solid var(--neutral30);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  }
+  
+  .userTable th,
+  .userTable td {
+    padding: 1.2rem;
+    border-bottom: 1px solid var(--neutral20);
+    text-align: left;
+  }
+  
+  .userTable th {
+    background-color: var(--primary10);
+    color: var(--neutral80);
+    font-weight: 600;
+  }
+  
+  .userTable tr:hover {
+    background-color: var(--primary5);
+  }
+  

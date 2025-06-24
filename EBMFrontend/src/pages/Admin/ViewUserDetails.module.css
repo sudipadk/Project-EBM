@@ -1,0 +1,46 @@
+.container {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: var(--xl);
+  }
+  
+  .title {
+    font-size: var(--m);
+    margin-bottom: var(--m);
+    color: var(--primary);
+  }
+  
+  .card {
+    display: flex;
+    flex-direction: row;
+    background-color: var(--primary10);
+    border-radius: 8px;
+    padding: var(--m);
+    gap: var(--m);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+  
+  .imageSection {
+    flex: 0 0 150px;
+  }
+  
+  .profileImg {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s);
+  }
+  
+  .actions {
+    margin-top: var(--l);
+    display: flex;
+    gap: var(--sm);
+  }
+  

@@ -23,9 +23,26 @@ app.use(cookieParser());
 //Routes importing
 import userRouter from './routes/user.routes.js';
 import eventRouter from './routes/event.routes.js';
+import companyRouter from './routes/company.routes.js';
+
+import event from './models/event.models.js'
 
 // routes using
 app.use("/api/v1/users",userRouter);
 app.use("/api/v1/events",eventRouter);
+app.use("/api/v1/companies",companyRouter);
+
+app.get("/event",async (req, res) => {
+  try {
+    const response = await event.find();
+    return res.status(200).json({data: response});
+
+
+  } catch (error) {
+    console.error("Error in searchEvents:", error);
+    throw new ApiError(500, "Error searching events");
+    // return res.status(500)
+  }
+});
 
 export { app };
