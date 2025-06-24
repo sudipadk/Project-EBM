@@ -1,0 +1,35 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #f4f4f4;
+  }
+  
+  .title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+  }
+  
+  .roleOptions {
+    display: flex;
+    gap: 1.5rem;
+  }
+  
+  .roleButton {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    background-color: #0057d9;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .roleButton:hover {
+    background-color: #003f9a;
+  }
+  
