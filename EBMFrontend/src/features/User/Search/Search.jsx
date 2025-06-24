@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import styles from "./Search.module.css";
 import UserNavbar from "../../../components/UserNavbar";
 import Button from "../../../components/Button";
@@ -7,7 +8,8 @@ import { IconSearch } from "../../../components/icons/IconSearch";
 import { IconAdd } from "../../../components/icons/IconAdd";
 import InputField from "../../../components/InputField";
 import { IconLocation } from "../../../components/icons/IconLocation";
-import fetchEvents from "../../../services/apiEvents.js";
+
+const BASE_URL = "http://localhost:4000/api/v1/events";
 
 const EventSearch = () => {
   const [filters, setFilters] = useState({
@@ -55,37 +57,46 @@ const EventSearch = () => {
       searchQuery: "",
       locationQuery: "",
     });
+    fetchEvents({}); // Reset filters, fetch all events
   };
 
-  // Fetch all events once when component mounts (empty filters)
-  useEffect(() => {
-    const fetchAllEvents = async () => {
-      setLoading(true);
-      try {
-        const result = await fetchEvents({});
-        setFilteredEvents(Array.isArray(result.data) ? result.data : []);
-      } catch (err) {
-        console.error("Error loading events:", err.message);
-        setFilteredEvents([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAllEvents();
-  }, []);
-
-  // Fetch events only when user clicks Apply/Search button
-  const fetchFilteredEvents = async () => {
+  const fetchEvents = async (appliedFilters) => {
     setLoading(true);
     try {
-      const result = await fetchEvents(filters);
-      setFilteredEvents(Array.isArray(result.data) ? result.data : []);
-    } catch (err) {
-      console.error("Error loading events:", err.message);
+      const queryParams = new URLSearchParams();
+
+      // Add filters to query params properly
+      Object.entries(appliedFilters).forEach(([key, value]) => {
+        if (!value || (typeof value === "string" && value.trim() === "")) return;
+
+        if (Array.isArray(value)) {
+          value.forEach((v) => {
+            if (v && v.trim() !== "") queryParams.append(key, v);
+          });
+        } else {
+          queryParams.append(key, value);
+        }
+      });
+
+      const res = await axios.get(`${BASE_URL}/search?${queryParams.toString()}`);
+      setFilteredEvents(res.data.data || []);
+      console.log("Events fetched:", res.data.data);
+    } catch (error) {
+      console.error("Error fetching events:", error);
       setFilteredEvents([]);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Fetch all events on mount
+  useEffect(() => {
+    fetchEvents({});
+  }, []);
+
+  // Called on Apply or Search buttons
+  const fetchFilteredEvents = () => {
+    fetchEvents(filters);
   };
 
   return (
@@ -196,17 +207,22 @@ const EventSearch = () => {
                 {loading ? (
                   <p>Loading events...</p>
                 ) : filteredEvents.length > 0 ? (
-                  filteredEvents.map((event, idx) => (
+                  filteredEvents.map((event) => (
                     <EventCard
-                      key={idx}
-                      eventName={event.eventTitle}
-                      organizer={event.organizer}
-                      location={event.address}
-                      date={event.startDate}
-                      time={event.startTime}
+                      key={event._id}
+                      eventTitle={event.eventTitle}
+                      organizer={event.createdBy?.role === "company" ? event.createdBy.id.name : event.createdBy.id.name} // fallback safe
+                      address={event.address}
+                      startDate={event.startDate}
+                      endDate={event.endDate}
+                      startTime={event.startTime}
+                      endTime={event.endTime}
                       price={event.price}
+                      eventType={event.eventType}
                       tags={event.tags}
                       views={event.views}
+                      banner={event.banner}
+                      _id={event._id}
                     />
                   ))
                 ) : (
