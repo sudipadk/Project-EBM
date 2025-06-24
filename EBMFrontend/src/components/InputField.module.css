@@ -46,6 +46,10 @@
     width: 21rem;
 }
 
+.xs {
+    width: 14.4rem;
+}
+
 .fw {
     width: 100%;
 }
