@@ -1,20 +1,44 @@
-.sectionWrapper{
-    max-width: var(--max-width);
-    margin:0 auto;
-   min-height: 100svh;
-   margin-top:2.4rem;
-  }
+.sectionWrapper {
+  max-width: var(--max-width);
+  margin: 2rem auto 3rem auto; /* Thik thulo gap */
+  min-height: auto;
+  padding: 1.5rem 1rem;
+  background-color: #fff; /* White background */
+  border-radius: 8px; /* Thulo radius hataera halka */
+  /* box-shadow hataunu */
+  border: 1px solid #e5e7eb; /* Halko border */
+}
 
-  html{
-    background-color: var(--neutral5);
-  }
+html {
+  background-color: var(--neutral5);
+}
 
- .Banner{
-    width: 100%;
-     margin-top:var(--nav-height);
-  }
+.Banner {
+  width: 100%;
+  margin-top: var(--nav-height);
+}
 
-.Banner >img{
-    width: 100%;
-  }
+.Banner > img {
+  width: 100%;
+}
 
+.locationPrompt {
+  text-align: center;
+  padding: 2rem;
+  background-color: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  color: #92400e;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Section header */
+.sectionWrapper h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #222;
+  border-bottom: 1px solid #e5e7eb; /* Thin separator line */
+  padding-bottom: 0.25rem;
+}

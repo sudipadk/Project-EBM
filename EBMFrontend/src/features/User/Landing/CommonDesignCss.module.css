@@ -1,0 +1,38 @@
+/* MostInvolvedEvents.module.css / etc. */
+
+.wrapper {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: #f7f7f7;
+    border-radius: 12px;
+  }
+  
+  .wrapper h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+  
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+  
+  /* For company card */
+  .card {
+    padding: 1.2rem;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: white;
+    text-align: center;
+  }
+  
+  .card img.logo {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 50%;
+    margin-bottom: 0.5rem;
+  }
+  
