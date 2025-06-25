@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { Company } from "../models/company.models.js";
+import Company  from "../models/company.models.js";
 import User from "../models/user.models.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { asyncHandler } from "../utils/asyncHandler.js";

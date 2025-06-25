@@ -37,14 +37,13 @@ const companySchema = new Schema({
   },
   address: {
     type: addressSchema,
-    required: true,
   },
   password: {
     type: String,
     required: [true, "Password is required"],
     minlength: [8, "Must be at least 8 characters"],
   },
-  
+
   // Profile completion fields (optional initially)
   companyType: {
     type: String,
@@ -101,4 +100,6 @@ companySchema.methods.isProfileComplete = function() {
   return this.verificationStep === 2 && this.isVerified;
 };
 
-export const Company = mongoose.model("Company", companySchema);
+const Company = mongoose.model("Company", companySchema);
+
+export default Company;

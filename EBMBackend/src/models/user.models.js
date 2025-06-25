@@ -64,22 +64,6 @@ userSchema.methods.correctPassword = async function (candidatePassword, userPass
   return await bcrypt.compare(candidatePassword, userPassword);
 };
 
-userSchema.methods.createAccessToken = function () {
-  // Implement token logic here
-};
-
-userSchema.methods.createRefreshToken = function () {
-  // Implement refresh token logic here
-};
-
-userSchema.methods.createPasswordResetToken = function () {
-  // Implement password reset token logic here
-};
-
-userSchema.methods.changedPasswordAfter = function (JWTTimestamp) {
-  // Implement password change check logic here
-};
-
 const User = mongoose.model("User", userSchema);
 
 export default User;
