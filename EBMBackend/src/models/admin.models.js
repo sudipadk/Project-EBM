@@ -12,8 +12,8 @@ const adminSchema = new Schema({
   password: {
     type: String,
     required: [true, "Password is required"],
-    min: [8, "Must be at least 8 characters"],
-    max: [16, "At most 16 characters"],
+    minlength: [8, "Must be at least 8 characters"],
+    maxlength: [16, "At most 16 characters"],
   },
 }, { timestamps: true });
 
@@ -23,8 +23,8 @@ adminSchema.pre("save", async function (next) {
   next();
 });
 
-adminSchema.methods.correctPassword = async function (candidatePassword, hashedPassword) {
-  return await bcrypt.compare(candidatePassword, hashedPassword);
+adminSchema.methods.correctPassword = async function(candidatePassword) {
+  return await bcrypt.compare(candidatePassword, this.password);
 };
 
 const Admin = mongoose.model("Admin", adminSchema);
