@@ -32,6 +32,11 @@ const createEvent = asyncHandler(async (req, res) => {
     tags,
   } = req.body;
 
+  // ✅ Role check
+  if (req.role !== "company") {
+    throw new ApiError(403, "Only companies can create events.");
+  }
+
   if (
     !eventTitle ||
     !eventDescription ||
@@ -47,7 +52,7 @@ const createEvent = asyncHandler(async (req, res) => {
 
   const bannerUrl = await uploadBanner(req.file);
 
-  // Parse and normalize tags
+  // ✅ Normalize tags
   let tagList = [];
   if (tags) {
     if (Array.isArray(tags)) {
@@ -57,6 +62,7 @@ const createEvent = asyncHandler(async (req, res) => {
     }
   }
 
+  // ✅ Save event
   const newEvent = await Event.create({
     eventTitle,
     eventDescription,
@@ -69,16 +75,14 @@ const createEvent = asyncHandler(async (req, res) => {
     eventType,
     tags: tagList,
     banner: bannerUrl,
-    createdBy: {
-      id: req.account._id,
-      role: req.role === "user" ? "User" : req.role === "company" ? "Company" : req.role,
-    },
+    createdBy: req.account._id, // Only Company
   });
 
   return res
     .status(201)
     .json(new ApiResponse(201, newEvent, "Event created successfully."));
 });
+
 
 
 // GET ALL EVENTS
@@ -96,8 +100,14 @@ const getAllEvents = asyncHandler(async (req, res) => {
 });
 
 // GET SINGLE EVENT BY ID
+import mongoose from "mongoose";
+
 const getSingleEvent = asyncHandler(async (req, res) => {
   const { id } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid event ID format" });
+  }
 
   const event = await Event.findById(id).populate({
     path: "createdBy.id",
@@ -105,13 +115,12 @@ const getSingleEvent = asyncHandler(async (req, res) => {
   });
 
   if (!event) {
-    throw new ApiError(404, "Event not found.");
+    return res.status(404).json({ message: "Event not found." });
   }
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, event, "Event fetched successfully."));
+  return res.status(200).json({ data: event, message: "Event fetched successfully." });
 });
+
 
 // UPDATE EVENT
 const updateEvent = asyncHandler(async (req, res) => {
@@ -122,7 +131,8 @@ const updateEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  if (!event.createdBy.id.equals(req.user._id)) {
+  // ✅ Company only, check owner
+  if (!event.createdBy.equals(req.account._id)) {
     throw new ApiError(403, "You are not authorized to update this event.");
   }
 
@@ -141,6 +151,7 @@ const updateEvent = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, event, "Event updated successfully."));
 });
 
+
 // DELETE EVENT
 const deleteEvent = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -150,7 +161,8 @@ const deleteEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  if (!event.createdBy.id.equals(req.user._id)) {
+  // ✅ Company only, check owner
+  if (!event.createdBy.equals(req.account._id)) {
     throw new ApiError(403, "You are not authorized to delete this event.");
   }
 
@@ -160,6 +172,7 @@ const deleteEvent = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, {}, "Event deleted successfully."));
 });
+
 
 // SEARCH EVENTS
 const searchEvents = asyncHandler(async (req, res) => {
@@ -206,20 +219,6 @@ const searchEvents = asyncHandler(async (req, res) => {
     throw new ApiError(500, "Server error while searching events");
   }
 });
-
-
-// const searchEvents = asyncHandler(async (req, res) => {
-//   try {
-//     const response = await event.find();
-//     return res.status(200).json({data: response});
-
-
-//   } catch (error) {
-//     console.error("Error in searchEvents:", error);
-//     throw new ApiError(500, "Error searching events");
-//     // return res.status(500)
-//   }
-// });
 
 
 export {

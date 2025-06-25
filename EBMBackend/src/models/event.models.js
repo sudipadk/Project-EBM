@@ -1,7 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import User  from "./user.models.js";
-import  {Company}  from "./company.models.js";
-
+import Company from "./company.models.js"; // still needed for ref validation
 
 const eventSchema = new Schema(
   {
@@ -39,43 +37,31 @@ const eventSchema = new Schema(
       type: String,
       required: true,
     },
-    // In your event.model.js
     price: {
       type: Number,
-      default: 0
+      default: 0,
     },
     eventType: {
       type: String,
       enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar"],
-      required: true
+      required: true,
     },
-    tags: [{
-      type: String
-    }],
+    tags: [String],
     views: {
       type: Number,
-      default: 0
+      default: 0,
     },
     banner: {
-      type: String, // URL of banner image (Cloudinary)
-      required: false,
+      type: String, // Cloudinary image URL
     },
     createdBy: {
-      id: {
-        type: mongoose.Schema.Types.ObjectId,
-        required: true,
-        refPath: "createdBy.role", // dynamic reference to User or Company
-      },
-      role: {
-        type: String,
-        required: true,
-        enum: ["User", "Company"],
-      },
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
     },
   },
   { timestamps: true }
 );
 
 const Event = mongoose.model("Event", eventSchema);
-
 export default Event;

@@ -17,10 +17,11 @@ import EventDetails from "./features/User/Event/EventDetails";
 import AddEvent from "./features/User/Event/AddEvent";
 import PostEvent from "./features/User/Event/PostEvent";
 import Search from "./features/User/Search/Search";
+import ProfilePage from "./features/User/Profile/ProfilePage";
 
 // Organization Pages
 import DashboardPage from "./pages/Organization/DashboardPage";
-import ProfilePage from "./pages/Organization/ProfilePage";
+// import ProfilePage from "./pages/Organization/ProfilePage";
 import CompanyProfileView from "./pages/Organization/CompanyProfileView";
 
 // Admin Pages
@@ -28,6 +29,7 @@ import AdminLogin from "./pages/Admin/AdminLoginDetails";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 import UserManagement from "./pages/Admin/UserManagement";
 import ViewUserDetails from "./pages/Admin/ViewUserDetails";
+import EditProfilePage from "./features/User/Profile/EditProfilePage";
 
 function App() {
   return (
@@ -50,29 +52,31 @@ function App() {
             {/* ✅ Public Routes */}
             <Route path="/" element={<HomePage />} />
             <Route path="/choose-role" element={<ChooseRole />} />
-            {/* <Route path="/login" element={<Login />} /> */}
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
-            {/* <Route path="/org/signup" element={<SignUp />} /> */}
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/search" element={<Search />} />
-            <Route path="/events" element={<EventList />} />
-            <Route path="/event/event-details" element={<EventDetails />} />
+            <Route path="/event/:id" element={<EventDetails />} />
 
             {/* ✅ Protected User Routes */}
             <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
-              <Route path="/add-event" element={<AddEvent />} />
-              <Route path="/postEvent" element={<PostEvent />} />
+              {/* <Route path="/add-event" element={<AddEvent />} />
+              <Route path="/postEvent" element={<PostEvent />} /> */}
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/edit" element={<EditProfilePage />} />
+              <Route path="/events" element={<EventList />} />
             </Route>
               {/* Add more user-specific protected routes here */}
 
             {/* ✅ Protected Organization Routes */}
             <Route element={<ProtectedRoute allowedRoles={["company"]} />}>
-              <Route path="/org" element={<DashboardPage />} />
-              <Route path="/orgprofile" element={<ProfilePage />} />
+              <Route path="/org/Dashboard" element={<DashboardPage />} />
+              <Route path="/org/orgProfile" element={<ProfilePage />} />
               <Route path="/cmpprofile" element={<CompanyProfileView />} />
-              {/* Add more org-only routes here */}
+              <Route path="/event/postEvent" element={<PostEvent />} />
+              <Route path="/events" element={<EventList />} />
             </Route>
+
 
             {/* ✅ Protected Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
