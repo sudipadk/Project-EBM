@@ -1,25 +1,64 @@
-import React from "react";
+import React, { useState } from "react";
+import { useLocation} from "react-router-dom";
 import styles from "./ViewUserDetails.module.css";
-import Button from "../../components/Button"; // adjust path as per your project
+import Button from "../../components/Button"; // adjust path if needed
+import axios from "axios";
 
 export default function ViewUserDetails() {
-  const user = {
-    name: "Sudip Adhikari",
-    username: "sudip123",
-    email: "sudip@example.com",
-    phone: "+977-9812345678",
-    address: "Pokhara, Nepal",
-    profileImg: "https://via.placeholder.com/150",
-    isActive: false,
+  const { state } = useLocation();
+  const [user, setUser] = useState(state?.user || {});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const token = localStorage.getItem("token");
+
+  const updateUserStatus = async (statusUpdate) => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.put(
+        `http://localhost:4000/api/v1/admin/users/${user._id}`,
+        statusUpdate,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      setUser(res.data.updatedUser);
+    } catch (err) {
+      console.error(err);
+      setError("Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = () => {
+    const confirm = window.confirm("Are you sure you want to delete this user?");
+    if (!confirm) return;
+
+    updateUserStatus({ isDeleted: true });
+  };
+
+  const handleDeactivate = () => {
+    updateUserStatus({ isActive: false });
+  };
+
+  const handleActivate = () => {
+    updateUserStatus({ isActive: true });
   };
 
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>User Details</h2>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
       <div className={styles.card}>
         <div className={styles.imageSection}>
           <img
-            src={user.profileImg}
+            src={user.profileImg || "https://via.placeholder.com/150"}
             alt="Profile"
             className={styles.profileImg}
           />
@@ -35,11 +74,22 @@ export default function ViewUserDetails() {
       </div>
 
       <div className={styles.actions}>
-        <Button variant="danger">Delete Account</Button>
+        <Button
+          variant="danger"
+          onClick={handleDelete}
+          disabled={loading || user.isDeleted}
+        >
+          Delete Account
+        </Button>
+
         {user.isActive ? (
-          <Button variant="warning">Deactivate Account</Button>
+          <Button onClick={handleDeactivate} disabled={loading}>
+            Deactivate Account
+          </Button>
         ) : (
-          <Button variant="success">Activate Account</Button>
+          <Button onClick={handleActivate} disabled={loading}>
+            Activate Account
+          </Button>
         )}
       </div>
     </div>

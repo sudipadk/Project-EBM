@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 import styles from "./AdminLoginDetails.module.css";
 import InputField from "../../components/InputField";
 import PasswordField from "../../components/PasswordField";
 import Button from "../../components/Button";
-import { apiLogin } from "../../services/apiAuth.js";
 
 export default function AdminLogin() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const navigate = useNavigate();
@@ -15,13 +16,35 @@ export default function AdminLogin() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg("");
-
+  
     try {
-      const res = await apiLogin({ username, password }, "admin");
-      localStorage.setItem("adminAccessToken", res.accessToken);
+      const response = await axios.post("http://localhost:4000/api/v1/admin/login", {
+        email,
+        password,
+      });
+  
+      const token = response.data.token;
+  
+      if (!token) {
+        throw new Error("Token not found in response.");
+      }
+  
+      // 🟢 Match AuthContext expectations
+      const adminUser = {
+        role: "admin",
+        email, // or from response if returned
+      };
+  
+      localStorage.setItem("token", token);          // required by AuthContext
+      localStorage.setItem("user", JSON.stringify(adminUser)); // required by AuthContext
+  
+      // localStorage.setItem("adminAccessToken", token);
+  
       navigate("/admin/dashboard");
     } catch (error) {
-      setErrorMsg(error.message || "Login failed. Please try again.");
+      const msg =
+        error.response?.data?.message || error.message || "Login failed. Please try again.";
+      setErrorMsg(msg);
     }
   };
 
@@ -32,11 +55,12 @@ export default function AdminLogin() {
         {errorMsg && <p className={styles.error}>{errorMsg}</p>}
 
         <InputField
-          label="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          label="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
-          placeholder="Enter your username"
+          placeholder="Enter your email"
+          type="email"
         />
 
         <PasswordField

@@ -1,4 +1,5 @@
 import Admin from "../models/admin.models.js";
+import User from "../models/user.models.js";
 import jwt from "jsonwebtoken";
 
 // REGISTER ADMIN
@@ -16,7 +17,7 @@ export const registerAdmin = async (req, res) => {
     const admin = await Admin.create({ email, password });
 
     // Optional: Generate token after registration
-    const token = jwt.sign({ id: admin._id, role: "admin" }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: admin._id, role: "admin" }, process.env.ADMIN_JWT_SECRET, {
       expiresIn: "1d",
     });
 
@@ -78,5 +79,35 @@ export const logoutAdmin = async (req, res) => {
     res.status(200).json({ message: "Logout successful" });
   } catch (err) {
     res.status(500).json({ message: "Logout failed" });
+  }
+};
+
+
+// ✅ Get all users
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find({ isDeleted: { $ne: true } }); // Exclude deleted users
+    res.status(200).json({ users });
+  } catch (err) {
+    console.error("Error fetching users:", err);
+    res.status(500).json({ message: "Failed to fetch users" });
+  }
+};
+
+// ✅ Update user status (activate/deactivate/delete)
+export const updateUserStatus = async (req, res) => {
+  const userId = req.params.id;
+  const updates = req.body; // Example: { isActive: false } or { isDeleted: true }
+
+  try {
+    const updatedUser = await User.findByIdAndUpdate(userId, updates, { new: true });
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({ updatedUser });
+  } catch (err) {
+    console.error("Error updating user:", err);
+    res.status(500).json({ message: "Failed to update user" });
   }
 };

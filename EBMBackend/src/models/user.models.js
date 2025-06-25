@@ -50,6 +50,17 @@ const userSchema = new Schema({
   refreshToken: {
     type: String,
   },
+  isActive:
+  { 
+    type: Boolean,
+     default: true 
+  },
+  isDeleted: 
+  {
+     type: Boolean,
+      default: false
+  },
+
 }, { timestamps: true });
 
 userSchema.pre("save", async function (next) {

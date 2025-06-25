@@ -18,8 +18,17 @@ export default function AdminNavbar() {
       </nav>
 
       <div className={styles.bottomNav}>
-        <NavLink to="/admin/change-password" className={({ isActive }) => isActive ? styles.activeLink : styles.link}>Change Password</NavLink>
-        <Button variant="danger" onClick={() => console.log("Logout logic here")}>Logout</Button>
+        <NavLink to="/admin/changePassword" className={({ isActive }) => isActive ? styles.activeLink : styles.link}>Change Password</NavLink>
+        <Button layout="fit"
+        onClick={() =>{
+         console.log("admin logout clicked");
+          // Clear admin token from localStorage
+         localStorage.removeItem("adminToken")
+         window.location.href = "/admin/login";
+         }}>
+
+        Logout</Button>
+
       </div>
     </aside>
   );

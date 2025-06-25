@@ -1,51 +1,36 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 import styles from "./UserManagement.module.css";
 import Button from "../../components/Button";
 import AdminNavbar from "./AdminNavbar";
 
 export default function UserManagement() {
   const navigate = useNavigate();
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
 
-  // Static user data
-  const users = [
-    {
-      id: 1,
-      name: "Sudip Adhikari",
-      address: "Kathmandu, Nepal",
-      email: "sudip@example.com",
-      phone: "9812345678",
-      username: "sudip123",
-      img: "/path/to/img1.jpg",
-    },
-    {
-      id: 2,
-      name: "Anjali Sharma",
-      address: "Lalitpur, Nepal",
-      email: "anjali@example.com",
-      phone: "9801234567",
-      username: "anjaliS",
-      img: "/path/to/img2.jpg",
-    },
-    {
-      id: 3,
-      name: "Bishal Thapa",
-      address: "Pokhara, Nepal",
-      email: "bishal@example.com",
-      phone: "9851234567",
-      username: "bishalT",
-      img: "/path/to/img3.jpg",
-    },
-    {
-      id: 4,
-      name: "Manisha Karki",
-      address: "Bhaktapur, Nepal",
-      email: "manisha@example.com",
-      phone: "9841234567",
-      username: "manishaK",
-      img: "/path/to/img4.jpg",
-    },
-  ];
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        console.log("Admin token:", token); // ✅ Check if it exists
+        
+        const res = await axios.get("http://localhost:4000/api/v1/admin/users", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setUsers(res.data.users); // 👈 adjust if response structure differs
+      } catch (err) {
+        console.error("Error fetching users:", err);
+        setError("Failed to fetch users. Please try again later.");
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const handleView = (user) => {
     navigate("/admin/single-user-details", { state: { user } });
@@ -56,6 +41,9 @@ export default function UserManagement() {
       <AdminNavbar />
       <main className={styles.content}>
         <h1>User Management</h1>
+
+        {error && <p style={{ color: "red" }}>{error}</p>}
+
         <table className={styles.userTable}>
           <thead>
             <tr>
@@ -67,17 +55,23 @@ export default function UserManagement() {
             </tr>
           </thead>
           <tbody>
-            {users.map((user, index) => (
-              <tr key={user.id}>
-                <td>{index + 1}</td>
-                <td>{user.name}</td>
-                <td>{user.address}</td>
-                <td>{user.email}</td>
-                <td>
-                  <Button onClick={() => handleView(user)}>View</Button>
-                </td>
+            {users.length > 0 ? (
+              users.map((user, index) => (
+                <tr key={user._id}>
+                  <td>{index + 1}</td>
+                  <td>{user.name}</td>
+                  <td>{user.address}</td>
+                  <td>{user.email}</td>
+                  <td>
+                    <Button onClick={() => handleView(user)}>View</Button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="5">No users found.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </main>
