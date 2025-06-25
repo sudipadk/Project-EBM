@@ -26,13 +26,12 @@ export default function LoginDetails() {
         selectedRole
       );
   
-      // Destructure user and tokens from res.data
-      const { user, token, refreshToken } = res.data;
+      const { accessToken, refreshToken, ...user } = res.data;
   
       // Save to auth context
-      login(user, token);
+      login(user, accessToken); // <- Pass accessToken
   
-      // Optionally, save refreshToken somewhere if needed
+      // Store refreshToken separately
       localStorage.setItem("refreshToken", refreshToken);
   
       toast.success("Login successful!", {
@@ -41,8 +40,8 @@ export default function LoginDetails() {
       });
   
       setTimeout(() => {
-        if (selectedRole === "user") navigate("/"); // or /user/dashboard
-        else if (selectedRole === "company") navigate("/org");
+        if (selectedRole === "user") navigate("/");
+        else if (selectedRole === "company") navigate("/org/Dashboard");
         else if (user.role === "admin") navigate("/admin/dashboard");
         else navigate("/");
       }, 300);
@@ -56,6 +55,7 @@ export default function LoginDetails() {
       setError(errorMessage);
     }
   };
+  
   
 
   return (

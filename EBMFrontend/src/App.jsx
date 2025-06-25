@@ -18,6 +18,7 @@ import AddEvent from "./features/User/Event/AddEvent";
 import PostEvent from "./features/User/Event/PostEvent";
 import Search from "./features/User/Search/Search";
 import ProfilePage from "./features/User/Profile/ProfilePage";
+import EditProfilePage from "./features/User/Profile/EditProfilePage";
 
 // Organization Pages
 import DashboardPage from "./pages/Organization/DashboardPage";
@@ -29,7 +30,9 @@ import AdminLogin from "./pages/Admin/AdminLoginDetails";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 import UserManagement from "./pages/Admin/UserManagement";
 import ViewUserDetails from "./pages/Admin/ViewUserDetails";
-import EditProfilePage from "./features/User/Profile/EditProfilePage";
+import AdminChangePassword from "./pages/Admin/AdminChangePassword";
+
+
 
 function App() {
   return (
@@ -84,6 +87,7 @@ function App() {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/user-management" element={<UserManagement />} />
               <Route path="/admin/single-user-details" element={<ViewUserDetails />} />
+              <Route path="/admin/changePassword" element={<AdminChangePassword />} />
             </Route>
 
             {/* ✅ 404 Not Found */}

@@ -7,6 +7,7 @@ import { IconUserProfile } from "./icons/IconUserProfile"
 import { IconBag } from "./icons/IconBag"
 import SearchBar from "./SearchBar"
 import { cns } from "../utils/classNames"
+import LogoutButton from "../features/User/Profile/Logout";
 
 export default function UserNavbar({ className = "" }) {
   return (
@@ -24,15 +25,15 @@ export default function UserNavbar({ className = "" }) {
           <span className={styles.navItemText}>Events</span>
         </Link>
 
-        <div className={styles.navItem}>
-          <IconNotification />
-          <span className={styles.navItemText}>Notification</span>
-        </div>
-
         <Link to="/profile" className={styles.navItem}>
           <IconUserProfile />
           <span className={styles.navItemText}>Profile</span>
         </Link>
+
+        <div className={styles.navItem}>
+          <LogoutButton />
+          {/* <span className={styles.navItemText}>Logout</span> */}
+        </div>
       </div>
     </nav>
   )

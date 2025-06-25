@@ -1,5 +1,3 @@
-
-
 import styles from "./OrganizationNavbar.module.css"
 import {Link} from "react-router-dom";
 
@@ -13,24 +11,24 @@ export default function OrganizationNavbar({ className = "" }) {
   return (
     <nav className={cns(styles.navbar, className)}>
 
-      <Link to="/" className={styles.logo}>EBM</Link>
+      <Link to="/org/Dashboard" className={styles.logo}>EBM</Link>
      
       <div className={styles.searchContainer}>
         <SearchBar />
       </div>
 
       <div className={styles.navActions}>
-      <Link to="/jobs" className={styles.navItem}>
+      <Link to="/org/Dashboard" className={styles.navItem}>
           <IconBag />
           <span className={styles.navItemText}>DashBoard</span>
         </Link>
 
         <div className={styles.navItem}>
           <IconPeoplePlus />
-          <span className={styles.navItemText}>Events</span>
+          <span className={styles.navItemText}>Add Events</span>
         </div>
 
-        <Link to="/orgprofile" className={styles.navItem}>
+        <Link to="/orgProfile" className={styles.navItem}>
           <IconOrganizationBuilding />
           <span className={styles.navItemText}>Profile</span>
         </Link>

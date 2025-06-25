@@ -9,13 +9,14 @@ import Button from "../../components/Button";
 import { apiSignup } from "../../services/apiAuth";
 import styles from "./SignUpDetails.module.css";
 
-export default function Signup() {
+export default function SignupDetais() {
   const {
     register,
     handleSubmit,
     formState: { errors },
     getValues,
   } = useForm();
+
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -26,36 +27,34 @@ export default function Signup() {
     if (data.password !== data.confirmpassword) {
       const msg = "Passwords do not match.";
       setError(msg);
-      toast.error(msg, {
-        autoClose: 3000,
-        position: "top-right",
-      });
+      toast.error(msg, { autoClose: 3000, position: "top-right" });
       return;
     }
 
-    try {
-      await apiSignup(
-        {
-          name: data.fullName,
-          username: data.username,
-          email: data.email,
-          password: data.password,
-        },
-        selectedRole
-      );
+    const payload =
+      selectedRole === "company"
+        ? {
+            companyName: data.fullName,
+            email: data.email,
+            password: data.password,
+          }
+        : {
+            name: data.fullName,
+            username: data.username,
+            email: data.email,
+            password: data.password,
+          };
 
+    try {
+      await apiSignup(payload, selectedRole);
       toast.success("Signup successful! Redirecting to login...", {
         autoClose: 2000,
         position: "top-right",
       });
-
-      setTimeout(() => {
-        navigate("/login");
-      }, 300);
+      setTimeout(() => navigate("/login"), 300);
     } catch (error) {
       const errorMessage =
-        error.response?.data?.message ||
-        `Something went wrong during signup for ${selectedRole}.`;
+        error.message || `Signup failed for ${selectedRole}`;
       setError(errorMessage);
       toast.error(errorMessage, {
         autoClose: 4000,
@@ -85,6 +84,7 @@ export default function Signup() {
           <h1>Create Your Account</h1>
           <p>Sign up now to easily start managing your events efficiently</p>
 
+          {/* Full Name */}
           <div className={styles.inputfield}>
             <label htmlFor="fullName">
               Name<span className={styles.requiredAsterisk}>*</span>
@@ -104,25 +104,31 @@ export default function Signup() {
             <span className={styles.error}>{errors?.fullName?.message}</span>
           </div>
 
-          <div className={styles.inputfield}>
-            <label htmlFor="username">
-              Username<span className={styles.requiredAsterisk}>*</span>
-            </label>
-            <InputField
-              {...register("username", {
-                required: "Username is required",
-                minLength: { value: 3, message: "Min 3 characters" },
-                pattern: {
-                  value: /^[a-zA-Z0-9]+$/,
-                  message: "Only alphanumeric characters allowed.",
-                },
-              })}
-              id="username"
-              placeholder="Enter your username"
-            />
-            <span className={styles.error}>{errors?.username?.message}</span>
-          </div>
+          {/* Username - only for user */}
+          {localStorage.getItem("selectedRole") !== "company" && (
+            <div className={styles.inputfield}>
+              <label htmlFor="username">
+                Username<span className={styles.requiredAsterisk}>*</span>
+              </label>
+              <InputField
+                {...register("username", {
+                  required: "Username is required",
+                  minLength: { value: 3, message: "Min 3 characters" },
+                  pattern: {
+                    value: /^[a-zA-Z0-9]+$/,
+                    message: "Only alphanumeric characters allowed.",
+                  },
+                })}
+                id="username"
+                placeholder="Enter your username"
+              />
+              <span className={styles.error}>
+                {errors?.username?.message}
+              </span>
+            </div>
+          )}
 
+          {/* Email */}
           <div className={styles.inputfield}>
             <label htmlFor="email">
               E-mail<span className={styles.requiredAsterisk}>*</span>
@@ -142,6 +148,7 @@ export default function Signup() {
             <span className={styles.error}>{errors?.email?.message}</span>
           </div>
 
+          {/* Password */}
           <div className={styles.inputfield}>
             <label htmlFor="password">
               Password<span className={styles.requiredAsterisk}>*</span>
@@ -158,6 +165,7 @@ export default function Signup() {
             <span className={styles.error}>{errors?.password?.message}</span>
           </div>
 
+          {/* Confirm Password */}
           <div className={styles.inputfield}>
             <label htmlFor="confirmpassword">
               Confirm Password<span className={styles.requiredAsterisk}>*</span>
@@ -177,6 +185,7 @@ export default function Signup() {
             </span>
           </div>
 
+          {/* Display API error (if any) */}
           {error && <p className={styles.error}>{error}</p>}
 
           <Button type="submit" layout="fw">Sign Up</Button>
