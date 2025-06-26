@@ -1,57 +1,16 @@
 .footerWrapper {
-    background-color: #1e1e1e;
-    color: #ddd;
-    padding: 2.5rem 1rem 1rem;
-    margin-top: 3rem;
-  }
-  
-  .content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2rem;
-    max-width: 1280px;
-    margin: auto;
-  }
-  
-  .section h2, .section h3 {
-    color: #fff;
-    margin-bottom: 0.75rem;
-  }
-  
-  .section p,
-  .section li {
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-  
-  .section ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  
-  .section li a {
-    color: #ccc;
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-  
-  .section li a:hover {
-    color: #fff;
-  }
-  
-  .bottomBar {
-    border-top: 1px solid #333;
-    margin-top: 2rem;
-    padding-top: 1rem;
-    text-align: center;
-    font-size: 0.9rem;
-    color: #aaa;
-  }
-  
-  .logo {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #fff;
-  }
-  
+  background-color: #1e1e1e;
+  color: #ddd;
+  padding: 1rem;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 999;
+}
+
+.bottomBar {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #aaa;
+}
