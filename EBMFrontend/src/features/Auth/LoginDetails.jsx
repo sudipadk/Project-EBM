@@ -26,29 +26,41 @@ export default function LoginDetails() {
         selectedRole
       );
 
-      // ✅ Extract from res.data (based on your Postman response)
-      const { token, refreshToken, user } = res.data;
+      // ✅ Extract access token, refresh token, and user/company data
+      const {
+        accessToken: token,
+        refreshToken,
+        user,
+        role = selectedRole,
+        ...rest
+      } = res.data;
 
-      if (!token || !user) throw new Error("Access token or user data missing");
+      const account = user || rest; // 'user' if present, otherwise use rest (company/admin)
 
-      // ✅ Save token and user in AuthContext
-      login(user, token);
+      if (!token || !account) {
+        throw new Error("Access token or account data missing");
+      }
+
+      // ✅ Ensure role is set
+      account.role = role;
+
+      // ✅ Save to context/localStorage
+      login(account, token);
+      localStorage.setItem("accessToken", token);
       localStorage.setItem("refreshToken", refreshToken);
 
       toast.success("Login successful!", { autoClose: 2000, position: "top-right" });
 
-      // ✅ Navigate by role
+      // ✅ Navigate based on role
       setTimeout(() => {
-        if (selectedRole === "user") navigate("/");
-        else if (selectedRole === "company") navigate("/org/Dashboard");
-        else if (user.role === "admin") navigate("/admin/dashboard");
+        if (role === "user") navigate("/");
+        else if (role === "company") navigate("/org/Dashboard");
+        else if (role === "admin") navigate("/admin/dashboard");
         else navigate("/");
       }, 300);
     } catch (err) {
       const errorMessage =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Login failed. Try again.";
+        err?.response?.data?.message || err?.message || "Login failed. Try again.";
       toast.error(errorMessage, { autoClose: 2000, position: "top-right" });
       setError(errorMessage);
     }

@@ -74,11 +74,13 @@ function App() {
               {/* Add more user-specific protected routes here */}
 
             {/* ✅ Protected Organization Routes */}
+
             <Route element={<ProtectedRoute allowedRoles={["company"]} />}>
               <Route path="/org/Dashboard" element={<DashboardPage />} />
+              <Route path="org/orgProfile" element={<CompanyProfileView />} />
+              <Route path="org/postEvent" element={<PostEvent />} />
               {/* <Route path="/org/orgProfile" element={<ProfilePage />} /> */}
-              <Route path="/cmpprofile" element={<CompanyProfileView />} />
-              <Route path="/event/postEvent" element={<PostEvent />} />
+              {/* <Route path="/org/orgProfile" element={<Profile />} /> */}
               {/* <Route path="/events" element={<EventList />} /> */}
             </Route>
 
