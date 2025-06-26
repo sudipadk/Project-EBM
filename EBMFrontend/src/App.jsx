@@ -14,16 +14,18 @@ import Unauthorized from "./pages/Unauthorized";
 // User Features
 import EventList from "./features/User/Event/EventList";
 import EventDetails from "./features/User/Event/EventDetails";
-import AddEvent from "./features/User/Event/AddEvent";
-import PostEvent from "./features/User/Event/PostEvent";
+// import AddEvent from "./features/User/Event/AddEvent";
 import Search from "./features/User/Search/Search";
 import ProfilePage from "./features/User/Profile/ProfilePage";
 import EditProfilePage from "./features/User/Profile/EditProfilePage";
+import EventCheckout from "./features/User/Event/EventCheckout";
+import EventRegistrationSuccess from "./features/User/Event/EventRegistrationSuccess";
 
 // Organization Pages
 import DashboardPage from "./pages/Organization/DashboardPage";
 // import ProfilePage from "./pages/Organization/ProfilePage";
 import CompanyProfileView from "./pages/Organization/CompanyProfileView";
+import PostEvent from "./features/Organization/Event/PostEvent";
 
 // Admin Pages
 import AdminLogin from "./pages/Admin/AdminLoginDetails";
@@ -63,21 +65,21 @@ function App() {
 
             {/* ✅ Protected User Routes */}
             <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
-              {/* <Route path="/add-event" element={<AddEvent />} />
-              <Route path="/postEvent" element={<PostEvent />} /> */}
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/profile/edit" element={<EditProfilePage />} />
+              <Route path="/userProfile" element={<ProfilePage />} />
+              <Route path="/userProfile/edit" element={<EditProfilePage />} />
               <Route path="/events" element={<EventList />} />
+              <Route path="/event-checkout/:id" element={<EventCheckout />} />
+              <Route path="/event-registration-success" element={<EventRegistrationSuccess />} />
             </Route>
               {/* Add more user-specific protected routes here */}
 
             {/* ✅ Protected Organization Routes */}
             <Route element={<ProtectedRoute allowedRoles={["company"]} />}>
               <Route path="/org/Dashboard" element={<DashboardPage />} />
-              <Route path="/org/orgProfile" element={<ProfilePage />} />
+              {/* <Route path="/org/orgProfile" element={<ProfilePage />} /> */}
               <Route path="/cmpprofile" element={<CompanyProfileView />} />
               <Route path="/event/postEvent" element={<PostEvent />} />
-              <Route path="/events" element={<EventList />} />
+              {/* <Route path="/events" element={<EventList />} /> */}
             </Route>
 
 
