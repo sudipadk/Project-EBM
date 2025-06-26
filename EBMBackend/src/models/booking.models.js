@@ -1,19 +1,42 @@
 import mongoose from "mongoose";
 
-const bookingSchema = new mongoose.Schema({
-    
-    venueId:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"company",
+const BookingSchema = new mongoose.Schema(
+  {
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Event",
+      required: true,
     },
-    startDate:{
-        type:Date,
-        required: true,
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
-    endDate:{
-        type:Date,
-        required: true,
+    name: {
+      type: String,
+      required: true,
     },
-},{timestamps:true});
+    email: {
+      type: String,
+      required: true,
+    },
+    phone: {
+      type: String,
+    },
+    status: {
+      type: String,
+      enum: ["confirmed", "cancelled"],
+      default: "confirmed",
+    },
+    bookingDate: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { timestamps: true }
+);
 
-export const Booking = mongoose.model("booking",bookingSchema);
+// Prevent double booking for same event by same user
+BookingSchema.index({ userId: 1, eventId: 1 }, { unique: true });
+
+export const Booking = mongoose.model("Booking", BookingSchema);
