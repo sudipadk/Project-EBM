@@ -9,7 +9,7 @@ const AuthProvider = ({ children }) => {
   const [auth, setAuth] = useState({
     isAuthenticated: false,
     user: null,
-    token: null,
+    accessToken: null,
   });
 
   const [loading, setLoading] = useState(true);
@@ -17,16 +17,21 @@ const AuthProvider = ({ children }) => {
   useEffect(() => {
     try {
       const storedUser = localStorage.getItem("user");
-      const storedToken = localStorage.getItem("token");
+      const storedAccessToken = localStorage.getItem("accessToken");
 
-      if (storedUser && storedToken && storedUser !== "undefined" && storedToken !== "undefined") {
+      if (
+        storedUser &&
+        storedAccessToken &&
+        storedUser !== "undefined" &&
+        storedAccessToken !== "undefined"
+      ) {
         const parsedUser = JSON.parse(storedUser);
         if (!parsedUser.role) parsedUser.role = "user";
 
         setAuth({
           isAuthenticated: true,
           user: parsedUser,
-          token: storedToken,
+          accessToken: storedAccessToken,
         });
       }
     } catch (err) {
@@ -41,23 +46,24 @@ const AuthProvider = ({ children }) => {
     if (!user.role) user.role = "user";
 
     localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("token", token);
+    localStorage.setItem("accessToken", token);
 
     setAuth({
       isAuthenticated: true,
       user,
-      token,
+      accessToken: token,
     });
   };
 
   const logout = () => {
     localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
 
     setAuth({
       isAuthenticated: false,
       user: null,
-      token: null,
+      accessToken: null,
     });
   };
 
@@ -71,7 +77,9 @@ const AuthProvider = ({ children }) => {
 // Custom hook
 const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside <AuthProvider>");
+  if (!context) {
+    throw new Error("useAuth must be used inside <AuthProvider>");
+  }
   return context;
 };
 

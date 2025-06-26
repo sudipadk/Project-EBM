@@ -14,31 +14,30 @@ export default function LoginDetails() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const { login } = useAuth(); // from AuthContext
+  const { login } = useAuth();
 
   const onSubmit = async (data) => {
     setError("");
     const selectedRole = localStorage.getItem("selectedRole") || "user";
-  
+
     try {
       const res = await apiLogin(
         { email: data.email, password: data.password },
         selectedRole
       );
-  
-      const { accessToken, refreshToken, ...user } = res.data;
-  
-      // Save to auth context
-      login(user, accessToken); // <- Pass accessToken
-  
-      // Store refreshToken separately
+
+      // ✅ Extract from res.data (based on your Postman response)
+      const { token, refreshToken, user } = res.data;
+
+      if (!token || !user) throw new Error("Access token or user data missing");
+
+      // ✅ Save token and user in AuthContext
+      login(user, token);
       localStorage.setItem("refreshToken", refreshToken);
-  
-      toast.success("Login successful!", {
-        autoClose: 2000,
-        position: "top-right",
-      });
-  
+
+      toast.success("Login successful!", { autoClose: 2000, position: "top-right" });
+
+      // ✅ Navigate by role
       setTimeout(() => {
         if (selectedRole === "user") navigate("/");
         else if (selectedRole === "company") navigate("/org/Dashboard");
@@ -47,28 +46,25 @@ export default function LoginDetails() {
       }, 300);
     } catch (err) {
       const errorMessage =
-        err.message || err.response?.data?.message || "Login failed. Try again.";
-      toast.error(errorMessage, {
-        autoClose: 2000,
-        position: "top-right",
-      });
+        err?.response?.data?.message ||
+        err?.message ||
+        "Login failed. Try again.";
+      toast.error(errorMessage, { autoClose: 2000, position: "top-right" });
       setError(errorMessage);
     }
   };
-  
-  
 
   return (
     <div className={styles.loginContainer}>
       <div className={styles.loginBox}>
+        {/* Left Section */}
         <div className={styles.loginLeftSection}>
           <div className={styles.formWrapper}>
             <h2>Access your account</h2>
-            <p>
-              Log in to your account and easily start managing your events
-              efficiently
-            </p>
+            <p>Log in to your account and easily start managing your events efficiently</p>
+
             <form onSubmit={handleSubmit(onSubmit)}>
+              {/* Email Field */}
               <div className={styles.inputGroup}>
                 <label htmlFor="email">
                   E-mail<span className={styles.required}>*</span>
@@ -88,6 +84,7 @@ export default function LoginDetails() {
                 <span className={styles.error}>{errors.email?.message}</span>
               </div>
 
+              {/* Password Field */}
               <div className={styles.inputGroup}>
                 <label htmlFor="password">
                   Password<span className={styles.required}>*</span>
@@ -100,12 +97,13 @@ export default function LoginDetails() {
                   placeholder="Enter your password"
                   layout="md"
                 />
-                <span className={styles.error}>
-                  {errors.password?.message}
-                </span>
+                <span className={styles.error}>{errors.password?.message}</span>
               </div>
 
+              {/* Login Error */}
               {error && <p className={styles.error}>{error}</p>}
+
+              {/* Submit Button */}
               <Button type="submit" className={styles.loginButton}>
                 Login
               </Button>
@@ -113,14 +111,12 @@ export default function LoginDetails() {
           </div>
         </div>
 
+        {/* Right Section */}
         <div className={styles.loginRightSection}>
           <div className={styles.topLogo}>EBM</div>
           <div className={styles.signupPanel}>
             <h3>Access your account</h3>
-            <p>
-              Sign up for an account to start creating and managing your events
-              effortlessly
-            </p>
+            <p>Sign up for an account to start creating and managing your events effortlessly</p>
             <Link to="/signup" className={styles.signupLink}>
               <Button className={styles.signupButton} layout="fit" fill="outline">
                 Sign Up

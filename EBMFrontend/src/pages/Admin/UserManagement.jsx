@@ -14,7 +14,7 @@ export default function UserManagement() {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("accessToken");
         console.log("Admin token:", token); // ✅ Check if it exists
         
         const res = await axios.get("http://localhost:4000/api/v1/admin/users", {

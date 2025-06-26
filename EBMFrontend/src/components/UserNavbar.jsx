@@ -25,7 +25,7 @@ export default function UserNavbar({ className = "" }) {
           <span className={styles.navItemText}>Events</span>
         </Link>
 
-        <Link to="/profile" className={styles.navItem}>
+        <Link to="/userProfile" className={styles.navItem}>
           <IconUserProfile />
           <span className={styles.navItemText}>Profile</span>
         </Link>
