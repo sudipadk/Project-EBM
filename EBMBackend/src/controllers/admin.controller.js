@@ -1,5 +1,6 @@
 import Admin from "../models/admin.models.js";
 import User from "../models/user.models.js";
+import Company from "../models/company.models.js";
 import jwt from "jsonwebtoken";
 
 // REGISTER ADMIN
@@ -109,5 +110,48 @@ export const updateUserStatus = async (req, res) => {
   } catch (err) {
     console.error("Error updating user:", err);
     res.status(500).json({ message: "Failed to update user" });
+  }
+};
+
+// ✅ Get all companies
+export const getAllCompanies = async (req, res) => {
+  try {
+    const companies = await Company.find({ isDeleted: { $ne: true } }); // Exclude deleted companies
+    res.status(200).json({ companies });
+  } catch (err) {
+    console.error("Error fetching companies:", err);
+    res.status(500).json({ message: "Failed to fetch companies" });
+  }
+};
+
+// ✅ Update company verification status (admin-side)
+export const verifyCompany = async (req, res) => {
+  const companyId = req.params.id;
+
+  try {
+    const company = await Company.findById(companyId);
+    if (!company) {
+      return res.status(404).json({ message: "Company not found" });
+    }
+
+    // Only verify if not already verified
+    if (company.isVerified && company.verificationStep === 2) {
+      return res.status(400).json({ message: "Company is already verified" });
+    }
+
+    company.isVerified = true;
+    company.verificationStep = 2;
+
+    await company.save();
+
+    const updatedCompany = await Company.findById(companyId).select("-password -refreshToken");
+
+    res.status(200).json({
+      message: "Company verified successfully",
+      company: updatedCompany,
+    });
+  } catch (err) {
+    console.error("Error verifying company:", err);
+    res.status(500).json({ message: "Failed to verify company" });
   }
 };

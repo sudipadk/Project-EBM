@@ -23,12 +23,12 @@ export default function OrganizationNavbar({ className = "" }) {
           <span className={styles.navItemText}>DashBoard</span>
         </Link>
 
-        <div className={styles.navItem}>
+        <Link to="/org/postEvent" className={styles.navItem}>
           <IconPeoplePlus />
           <span className={styles.navItemText}>Add Events</span>
-        </div>
+        </Link>
 
-        <Link to="/orgProfile" className={styles.navItem}>
+        <Link to="/org/orgProfile" className={styles.navItem}>
           <IconOrganizationBuilding />
           <span className={styles.navItemText}>Profile</span>
         </Link>

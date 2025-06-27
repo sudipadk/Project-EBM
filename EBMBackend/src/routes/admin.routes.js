@@ -5,7 +5,9 @@ import {
   changePassword,
   logoutAdmin,
   getAllUsers,
-  updateUserStatus
+  updateUserStatus,
+  getAllCompanies, 
+  verifyCompany
 } from "../controllers/admin.controller.js";
 
 import { verifyAdmin } from "../middlewares/adminAuth.middleware.js";
@@ -20,5 +22,8 @@ router.post("/logout", verifyAdmin, logoutAdmin);
 // ✅ New Routes
 router.get("/users", verifyAdmin, getAllUsers);
 router.put("/users/:id", verifyAdmin, updateUserStatus);
+
+router.get("/companies", verifyAdmin, getAllCompanies);
+router.patch("/companies/:id/verify", verifyAdmin, verifyCompany);
 
 export default router;
