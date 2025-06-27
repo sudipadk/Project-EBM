@@ -92,7 +92,7 @@ const loginCompany = asyncHandler(async (req, res) => {
 
 // COMPLETE PROFILE (Requires location)
 const completeCompanyProfile = asyncHandler(async (req, res) => {
-  const company = req.company;  // Company set by verifyCompanyJWT middleware
+  const company = req.company; // Company set by verifyCompanyJWT middleware
 
   if (company.verificationStep === 2 && company.isVerified) {
     throw new ApiError(400, "Profile already completed");
@@ -100,10 +100,12 @@ const completeCompanyProfile = asyncHandler(async (req, res) => {
 
   const {
     companyType,
+    description,
     phone,
     estdDate,
     ownerId,
-    address = {}
+    address = {},
+    socials = {}
   } = req.body;
 
   const { street, city, district, lat, lng } = address;
@@ -115,21 +117,30 @@ const completeCompanyProfile = asyncHandler(async (req, res) => {
 
   // Update company profile fields
   company.companyType = companyType;
+  company.description = description?.trim() || ""; // ✅ Safely handle description
   company.phone = phone;
-  company.estdDate = new Date(estdDate); // ensure date type
+  company.estdDate = new Date(estdDate);
   company.ownerId = ownerId;
   company.address = { street, city, district, lat, lng };
-  company.verificationStep = 2;
-  company.isVerified = true; // or false if admin verification needed
 
-  // Handle file uploads (if using multer)
+  // Handle socials safely
+  company.socials = {
+    instagram: socials.instagram?.trim() || "",
+    facebook: socials.facebook?.trim() || "",
+    x: socials.x?.trim() || ""
+  };
+
+  // Mark as profile completed
+  company.verificationStep = 2;
+  company.isVerified = true;
+
+  // Handle file uploads
   if (req.files) {
     if (req.files.companyLogo) company.companyLogo = req.files.companyLogo[0].path;
     if (req.files.panNumImg) company.panNumImg = req.files.panNumImg[0].path;
     if (req.files.profileImg) company.profileImg = req.files.profileImg[0].path;
   }
 
-  // Save company without running full validation (optional)
   await company.save({ validateBeforeSave: false });
 
   const updatedCompany = await Company.findById(company._id).select("-password -refreshToken");
@@ -138,6 +149,7 @@ const completeCompanyProfile = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, updatedCompany, "Profile completed successfully"));
 });
+
 
 // GET CURRENT COMPANY
 const getCurrentCompany = asyncHandler(async (req, res) => {

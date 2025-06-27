@@ -49,6 +49,11 @@ const companySchema = new Schema({
     type: String,
     trim: true,
   },
+  description: {
+    type: String,
+    trim: true,
+    
+  },
   companyLogo: {
     type: String,
   },
@@ -69,7 +74,19 @@ const companySchema = new Schema({
   profileImg: {
     type: String,
   },
-  
+
+  socials: {
+    instagram: {
+       type: String, trim: true 
+      },
+    facebook: {
+       type: String, trim: true 
+      },
+    x: { 
+      type: String, trim: true 
+      },
+  },
+
   // Verification status
   isVerified: {
     type: Boolean,
