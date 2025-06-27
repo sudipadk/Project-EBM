@@ -43,16 +43,16 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email and password are required");
   }
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
-    throw new ApiError(401, "User invalid credentials");
+    throw new ApiError(401, "Invalid credentials");
   }
 
-  const isPasswordCorrect = await user.correctPassword(password, user.password);
+  const isPasswordCorrect = await user.isPasswordCorrect(password);
 
   if (!isPasswordCorrect) {
-    throw new ApiError(401, "Password invalid credentials");
+    throw new ApiError(401, "Invalid credentials");
   }
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id, "user");
@@ -67,11 +67,12 @@ const loginUser = asyncHandler(async (req, res) => {
         profileImage: user.profileImage,
         role: "user",
       },
-      token: accessToken,
+      accessToken,      // ✅ Name it "accessToken"
       refreshToken,
     }, "Login successful")
   );
 });
+
 
 // ✅ Logout User
 const logoutUser = asyncHandler(async (req, res) => {

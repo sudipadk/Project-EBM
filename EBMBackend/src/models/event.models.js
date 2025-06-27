@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import Company from "./company.models.js"; // still needed for ref validation
+import Company from "./company.models.js";
 
 const eventSchema = new Schema(
   {
@@ -43,7 +43,7 @@ const eventSchema = new Schema(
     },
     eventType: {
       type: String,
-      enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar"],
+      enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar","Hackathon"],
       required: true,
     },
     tags: [String],

@@ -36,6 +36,7 @@ const userSchema = new Schema({
     required: [true, "Password is required"],
     max: [16, "At most 16 characters"],
     min: [8, "Must be at least 8 characters"],
+    select:false,
   },
   address: {
     type: String,
@@ -71,9 +72,10 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-userSchema.methods.correctPassword = async function (candidatePassword, userPassword) {
-  return await bcrypt.compare(candidatePassword, userPassword);
+userSchema.methods.isPasswordCorrect = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
 };
+
 
 const User = mongoose.model("User", userSchema);
 

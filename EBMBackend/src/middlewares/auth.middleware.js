@@ -72,7 +72,7 @@ export const verifyCompanyJWT = asyncHandler(async (req, res, next) => {
     }
 
     // Attach company to request
-    req.company = company;
+    req.account = company;
     req.role = "company";
     next();
   } catch (error) {
@@ -84,11 +84,11 @@ export const verifyCompanyJWT = asyncHandler(async (req, res, next) => {
  * Middleware to check if company has completed profile
  */
 export const checkCompanyProfileComplete = asyncHandler(async (req, res, next) => {
-  if (!req.company) {
+  if (!req.account) {
     throw new ApiError(401, "Company authentication required");
   }
 
-  if (!req.company.isVerified || req.company.verificationStep < 2) {
+  if (!req.account.isVerified || req.account.verificationStep < 2) {
     throw new ApiError(403, "Please complete your company profile to access this resource");
   }
 

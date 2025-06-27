@@ -1,4 +1,5 @@
-import Event  from "../models/event.models.js";
+import mongoose from "mongoose";
+import Event from "../models/event.models.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -13,7 +14,7 @@ async function uploadBanner(file) {
     folder: "event_banners",
   });
 
-  fs.unlinkSync(file.path); // delete local file
+  fs.unlinkSync(file.path); // delete local file after upload
   return result.secure_url;
 }
 
@@ -32,7 +33,7 @@ const createEvent = asyncHandler(async (req, res) => {
     tags,
   } = req.body;
 
-  // ✅ Role check
+  // Role check
   if (req.role !== "company") {
     throw new ApiError(403, "Only companies can create events.");
   }
@@ -52,7 +53,7 @@ const createEvent = asyncHandler(async (req, res) => {
 
   const bannerUrl = await uploadBanner(req.file);
 
-  // ✅ Normalize tags
+  // Normalize tags
   let tagList = [];
   if (tags) {
     if (Array.isArray(tags)) {
@@ -62,7 +63,7 @@ const createEvent = asyncHandler(async (req, res) => {
     }
   }
 
-  // ✅ Save event
+  // Save event with createdBy referencing authenticated company ID
   const newEvent = await Event.create({
     eventTitle,
     eventDescription,
@@ -75,7 +76,7 @@ const createEvent = asyncHandler(async (req, res) => {
     eventType,
     tags: tagList,
     banner: bannerUrl,
-    createdBy: req.account._id, // Only Company
+    createdBy: req.account._id, // use req.account from your middleware
   });
 
   return res
@@ -83,25 +84,20 @@ const createEvent = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, newEvent, "Event created successfully."));
 });
 
-
-
 // GET ALL EVENTS
 const getAllEvents = asyncHandler(async (req, res) => {
+  // Assuming 'createdBy' is a ref to Company/User model
   const events = await Event.find()
     .populate({
-      path: "createdBy.id",
+      path: "createdBy", // populate the entire createdBy ref (not "createdBy.id")
       select: "name email",
     })
     .sort({ createdAt: -1 });
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, events, "All events fetched."));
+  return res.status(200).json(new ApiResponse(200, events, "All events fetched."));
 });
 
 // GET SINGLE EVENT BY ID
-import mongoose from "mongoose";
-
 const getSingleEvent = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -110,7 +106,7 @@ const getSingleEvent = asyncHandler(async (req, res) => {
   }
 
   const event = await Event.findById(id).populate({
-    path: "createdBy.id",
+    path: "createdBy", // same fix here
     select: "name email",
   });
 
@@ -121,7 +117,6 @@ const getSingleEvent = asyncHandler(async (req, res) => {
   return res.status(200).json({ data: event, message: "Event fetched successfully." });
 });
 
-
 // UPDATE EVENT
 const updateEvent = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -131,7 +126,7 @@ const updateEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  // ✅ Company only, check owner
+  // Company only, check ownership
   if (!event.createdBy.equals(req.account._id)) {
     throw new ApiError(403, "You are not authorized to update this event.");
   }
@@ -146,11 +141,8 @@ const updateEvent = asyncHandler(async (req, res) => {
 
   await event.save();
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, event, "Event updated successfully."));
+  return res.status(200).json(new ApiResponse(200, event, "Event updated successfully."));
 });
-
 
 // DELETE EVENT
 const deleteEvent = asyncHandler(async (req, res) => {
@@ -161,24 +153,20 @@ const deleteEvent = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Event not found.");
   }
 
-  // ✅ Company only, check owner
+  // Company only, check ownership
   if (!event.createdBy.equals(req.account._id)) {
     throw new ApiError(403, "You are not authorized to delete this event.");
   }
 
   await Event.findByIdAndDelete(id);
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, {}, "Event deleted successfully."));
+  return res.status(200).json(new ApiResponse(200, {}, "Event deleted successfully."));
 });
-
 
 // SEARCH EVENTS
 const searchEvents = asyncHandler(async (req, res) => {
   const { searchQuery, locationQuery, minPrice, maxPrice, eventType, eventLocation } = req.query;
 
-  // Build filter object
   const filter = {};
 
   if (searchQuery) {
@@ -219,7 +207,6 @@ const searchEvents = asyncHandler(async (req, res) => {
     throw new ApiError(500, "Server error while searching events");
   }
 });
-
 
 export {
   createEvent,
