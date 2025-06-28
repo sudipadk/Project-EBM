@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import Company  from "../models/company.models.js";
+import Company from "../models/company.models.js";
 import User from "../models/user.models.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -8,85 +8,50 @@ import { asyncHandler } from "../utils/asyncHandler.js";
  * Middleware to verify JWT and attach user/company to request
  */
 export const verifyJWT = asyncHandler(async (req, res, next) => {
-  try {
-    // Get token from cookies or Authorization header
-    const token = req.cookies?.accessToken || 
-                 req.header("Authorization")?.replace("Bearer ", "");
+  const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+  if (!token) throw new ApiError(401, "Unauthorized request");
 
-    if (!token) {
-      throw new ApiError(401, "Unauthorized request");
-    }
+  const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+  let account;
 
-    // Verify access token
-    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-    
-    let account;
-    if (decoded.role === "user") {
-      account = await User.findById(decoded._id).select(
-        "-password -refreshToken"
-      );
-    } else if (decoded.role === "company") {
-      account = await Company.findById(decoded._id).select(
-        "-password -refreshToken"
-      );
-    }
-
-    if (!account) {
-      throw new ApiError(401, "Invalid access token");
-    }
-
-    // Attach account to request
-    req.account = account;
-    req.role = decoded.role;
-    next();
-  } catch (error) {
-    throw new ApiError(401, error?.message || "Invalid access token");
+  if (decoded.role === "user") {
+    account = await User.findById(decoded._id).select("-password -refreshToken");
+  } else if (decoded.role === "company") {
+    account = await Company.findById(decoded._id).select("-password -refreshToken");
   }
+
+  if (!account) throw new ApiError(401, "Invalid access token");
+
+  req.account = account;
+  req.role = decoded.role;
+  next();
 });
 
 /**
  * Middleware specifically for company authentication
- * Adds company-specific checks
  */
 export const verifyCompanyJWT = asyncHandler(async (req, res, next) => {
-  try {
-    const token = req.cookies?.accessToken || 
-                 req.header("Authorization")?.replace("Bearer ", "");
+  const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+  if (!token) throw new ApiError(401, "Unauthorized request");
 
-    if (!token) {
-      throw new ApiError(401, "Unauthorized request");
-    }
+  const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
-    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-    
-    if (decoded.role !== "company") {
-      throw new ApiError(403, "Company access required");
-    }
+  if (decoded.role !== "company") throw new ApiError(403, "Company access required");
 
-    const company = await Company.findById(decoded._id).select(
-      "-password -refreshToken"
-    );
+  const company = await Company.findById(decoded._id).select("-password -refreshToken");
+  if (!company) throw new ApiError(401, "Invalid company access token");
 
-    if (!company) {
-      throw new ApiError(401, "Invalid company access token");
-    }
-
-    // Attach company to request
-    req.account = company;
-    req.role = "company";
-    next();
-  } catch (error) {
-    throw new ApiError(401, error?.message || "Invalid company access token");
-  }
+  req.account = company;
+  req.company = company;
+  req.role = "company";
+  next();
 });
 
 /**
  * Middleware to check if company has completed profile
  */
 export const checkCompanyProfileComplete = asyncHandler(async (req, res, next) => {
-  if (!req.account) {
-    throw new ApiError(401, "Company authentication required");
-  }
+  if (!req.account) throw new ApiError(401, "Company authentication required");
 
   if (!req.account.isVerified || req.account.verificationStep < 2) {
     throw new ApiError(403, "Please complete your company profile to access this resource");
@@ -108,19 +73,13 @@ export const restrictTo = (...roles) => {
 };
 
 /**
- * Util to generate access and refresh tokens (enhanced version)
+ * Generate access + refresh tokens and save refreshToken in DB
  */
 export const generateAccessAndRefreshToken = async (id, role = "user") => {
   if (!id) throw new ApiError(400, "ID is required to generate tokens");
-  if (!["user", "company"].includes(role)) {
-    throw new ApiError(400, "Invalid role specified");
-  }
+  if (!["user", "company"].includes(role)) throw new ApiError(400, "Invalid role specified");
 
-  const payload = { 
-    _id: id, 
-    role,
-    // You can add additional claims here if needed
-  };
+  const payload = { _id: id, role };
 
   const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
     expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "2h",
@@ -130,50 +89,37 @@ export const generateAccessAndRefreshToken = async (id, role = "user") => {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "7d",
   });
 
-  // Save refresh token in appropriate model
   const Model = role === "user" ? User : Company;
   await Model.findByIdAndUpdate(id, {
     refreshToken,
-    refreshTokenExp: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+    refreshTokenExp: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
 
   return { accessToken, refreshToken };
 };
 
 /**
- * Middleware to verify refresh token
+ * Verify refresh token middleware (for token renewal)
  */
 export const verifyRefreshToken = asyncHandler(async (req, res, next) => {
   const token = req.cookies?.refreshToken || req.body?.refreshToken;
+  if (!token) throw new ApiError(401, "Refresh token is required");
 
-  if (!token) {
-    throw new ApiError(401, "Refresh token is required");
+  const decoded = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+  let account;
+
+  if (decoded.role === "user") {
+    account = await User.findOne({ _id: decoded._id, refreshToken: token }).select("-password");
+  } else if (decoded.role === "company") {
+    account = await Company.findOne({ _id: decoded._id, refreshToken: token }).select("-password");
   }
 
-  try {
-    const decoded = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
-    
-    let account;
-    if (decoded.role === "user") {
-      account = await User.findOne({
-        _id: decoded._id,
-        refreshToken: token,
-      });
-    } else if (decoded.role === "company") {
-      account = await Company.findOne({
-        _id: decoded._id,
-        refreshToken: token,
-      });
-    }
+  if (!account) throw new ApiError(401, "Invalid refresh token");
 
-    if (!account) {
-      throw new ApiError(401, "Invalid refresh token");
-    }
+  console.log("Decoded refresh token:", decoded);
+console.log("Matched account:", account);
 
-    req.account = account;
-    req.role = decoded.role;
-    next();
-  } catch (error) {
-    throw new ApiError(401, error?.message || "Invalid refresh token");
-  }
+  req.account = account;
+  req.role = decoded.role;
+  next();
 });

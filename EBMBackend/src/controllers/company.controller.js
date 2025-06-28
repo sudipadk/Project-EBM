@@ -153,7 +153,7 @@ const completeCompanyProfile = asyncHandler(async (req, res) => {
 
 // GET CURRENT COMPANY
 const getCurrentCompany = asyncHandler(async (req, res) => {
-  const company = await Company.findById(req.company._id).select("-password -refreshToken");
+  const company = await Company.findById(req.company?._id).select("-password -refreshToken");
 
   if (!company) {
     throw new ApiError(404, "Company not found");
@@ -229,10 +229,8 @@ const logoutCompany = asyncHandler(async (req, res) => {
 
 // REFRESH TOKEN
 const refreshCompanyAccessToken = asyncHandler(async (req, res) => {
-  const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
-
-  if (!incomingRefreshToken) {
-    throw new ApiError(401, "Unauthorized request");
+  if (!req.account || !req.account._id) {
+    throw new ApiError(401, "Unauthorized. Invalid or missing account.");
   }
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
@@ -249,11 +247,11 @@ const refreshCompanyAccessToken = asyncHandler(async (req, res) => {
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
-    .json(new ApiResponse(200, {
-      accessToken,
-      refreshToken
-    }, "Access token refreshed"));
+    .json(
+      new ApiResponse(200, { accessToken, refreshToken }, "Access token refreshed")
+    );
 });
+
 
 export {
   registerCompany,
