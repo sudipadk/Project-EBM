@@ -150,7 +150,30 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 // ✅ Update User Profile
 const updateUserProfile = asyncHandler(async (req, res) => {
   const userId = req.account?._id;
-  const { name, username, email, phone, address } = req.body;
+  const { name, username, email, phone } = req.body;
+
+  let address;
+  let socialLinks;
+
+  // Helper function to safely parse JSON strings or accept objects
+  const parseField = (field, fieldName) => {
+    if (!field) return undefined;
+
+    if (typeof field === "string") {
+      try {
+        return JSON.parse(field);
+      } catch {
+        throw new ApiError(400, `Invalid ${fieldName} format`);
+      }
+    } else if (typeof field === "object") {
+      return field;
+    } else {
+      throw new ApiError(400, `Invalid ${fieldName} format`);
+    }
+  };
+
+  address = parseField(req.body.address, "address");
+  socialLinks = parseField(req.body.socialLinks, "socialLinks");
 
   const updateData = {};
 
@@ -174,10 +197,16 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
   if (phone) updateData.phone = phone;
   if (address) updateData.address = address;
+  if (socialLinks) updateData.socialLinks = socialLinks;
 
   if (req.file) {
     const cloudUrl = await uploadToCloudinary(req.file.path, "user_profiles");
     updateData.profileImage = cloudUrl;
+
+    // Optionally remove local file after upload
+    fs.unlink(req.file.path, (err) => {
+      if (err) console.error("Failed to remove temp file:", err);
+    });
   }
 
   const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
@@ -187,6 +216,8 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
   res.status(200).json(new ApiResponse(200, updatedUser, "Profile updated successfully"));
 });
+
+
 
 
 

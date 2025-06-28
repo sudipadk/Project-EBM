@@ -1,31 +1,22 @@
 import React, { useState } from "react";
 import styles from "./ProfilePage.module.css";
-import { Tabs, Tab } from "@mui/material";
-import {
-  FaEnvelope,
-  FaPhone,
-  FaMapMarkerAlt,
-  FaFacebook,
-  FaInstagram,
-  FaTwitter,
-  FaLinkedin,
-} from "react-icons/fa";
-import { BsGenderMale } from "react-icons/bs";
-import { useAuth } from "../../../context/AuthContext";
-import UserNavbar from "../../../components/UserNavbar";
-import Button from "../../../components/Button";
-import { IconUserProfile } from "../../../components/icons/IconUserProfile";
-import { useNavigate } from "react-router-dom";
+import Button from "../../../components/Button.jsx";
+import { IconUserProfile } from "../../../components/icons/IconUserProfile.jsx";
+import { IconLocationPinned } from "../../../components/icons/IconLocationPinned.jsx";
+import { IconPhone } from "../../../components/icons/IconPhone.jsx";
+import { IconEnvelope } from "../../../components/icons/IconEnvelope.jsx";
+import { IconInstagram } from "../../../components/icons/IconInstagram.jsx";
+import { IconFacebook } from "../../../components/icons/IconFacebook.jsx";
+import { IconX } from "../../../components/icons/IconX.jsx";
+import { useAuth } from "../../../context/AuthContext.jsx";
+import UserNavbar from "../../../components/UserNavbar.jsx";
+import EventHistory from "./tabs/EventHistory.jsx";
+import EventsReserved from "./tabs/ReservedEvents.jsx";
+import EditInfoTab from "./tabs/EditInfoTab.jsx"; // ✅ Import Edit Tab
 
-const ProfilePage = () => {
-  const [tab, setTab] = useState(0);
+export default function ProfilePage() {
+  const [activeTab, setActiveTab] = useState("about");
   const { user } = useAuth();
-
-  const navigate = useNavigate();
-
-  const handleTabChange = (event, newValue) => {
-    setTab(newValue);
-  };
 
   if (!user) return <p>Loading user profile...</p>;
 
@@ -33,95 +24,129 @@ const ProfilePage = () => {
     <>
       <UserNavbar />
       <div className={styles.container}>
-        <div className={styles.mainContent}>
-          {/* Left Side */}
-          <div className={styles.leftPanel}>
-            <div className={styles.profileHeader}>
-              <div className={styles.profileInfo}>
-                <img
-                  src={user.profileImg || "https://avatars.githubusercontent.com/u/1?v=4"}
-                  alt="avatar"
-                  className={styles.avatar}
-                />
-                <div>
-                  <h2 className={styles.name}>{user.name || "Full Name"}</h2>
-                  <p className={styles.location}>{user.address || "Unknown Location"}</p>
-                </div>
-              </div>
-              <Button
-                onClick={() => navigate("/userProfile/edit")}
-                layout="fit"
-                icon={<IconUserProfile />}
-                fill="fill"
-              >
-                Edit profile
-              </Button>
+        <div className={styles.profileHeader}>
+          <div className={styles.profileInfo}>
+            <img
+              src={user.profileImg || "https://avatars.githubusercontent.com/u/1?v=4"}
+              alt="avatar"
+              className={styles.avatar}
+            />
+            <div>
+              <h2 className={styles.name}>{user.name || "Full Name"}</h2>
+              <p className={styles.location}>{user.address || "Unknown Location"}</p>
             </div>
+          </div>
+          <Button
+            onClick={() => setActiveTab("edit")}
+            layout="fit"
+            icon={<IconUserProfile />}
+            fill="fill"
+          >
+            Edit Profile
+          </Button>
+        </div>
 
-            <div className={styles.tabSection}>
-              <Tabs
-                value={tab}
-                onChange={handleTabChange}
-                textColor="primary"
-                indicatorColor="primary"
-                variant="fullWidth"
-              >
-                <Tab label="About" />
-                <Tab label="Events" />
-                <Tab label="History" />
-              </Tabs>
+        <div className={styles.tabsContainer}>
+          <div className={styles.tabs}>
+            <button
+              type="button"
+              className={`${styles.tab} ${activeTab === "about" ? styles.activeTab : ""}`}
+              onClick={() => setActiveTab("about")}
+            >
+              About
+            </button>
+            <button
+              type="button"
+              className={`${styles.tab} ${activeTab === "events" ? styles.activeTab : ""}`}
+              onClick={() => setActiveTab("events")}
+            >
+              Events
+            </button>
+            <button
+              type="button"
+              className={`${styles.tab} ${activeTab === "history" ? styles.activeTab : ""}`}
+              onClick={() => setActiveTab("history")}
+            >
+              History
+            </button>
+            <button
+              type="button"
+              className={`${styles.tab} ${activeTab === "edit" ? styles.activeTab : ""}`}
+              onClick={() => setActiveTab("edit")}
+            >
+              Edit
+            </button>
+          </div>
+        </div>
 
-              {tab === 0 && (
-                <div className={styles.tabContent}>
-                  <div>
-                    <h3 className={styles.label}>About User</h3>
-                    <p className={styles.aboutText}>
-                      {user.description || "No description provided."}
-                    </p>
+        <div className={styles.tabContentWrapper}>
+          {activeTab === "about" && (
+            <div className={styles.aboutContent}>
+              <div className={styles.aboutLeft}>
+                <div className={styles.introSection}>
+                  <h2>About {user.name}</h2>
+                  <div className={styles.aboutText}>
+                    <p>{user.description || "No description provided."}</p>
                   </div>
                 </div>
-              )}
+              </div>
 
-              {tab === 1 && (
-                <div className={styles.tabContent}>
-                  <h3 className={styles.label}>Events</h3>
-                  <p>No events available.</p>
+              <div className={styles.infoAndSocial}>
+                <div className={styles.userOtherInfo}>
+                  <h2>User Information</h2>
+                  <div className={styles.infoList}>
+                    <span><IconLocationPinned /> {user.address || "Not provided"}</span>
+                    <span><IconPhone /> {user.phone || "Not provided"}</span>
+                    <span><IconEnvelope /> {user.email || "Not provided"}</span>
+                  </div>
                 </div>
-              )}
-              {tab === 2 && (
-                <div className={styles.tabContent}>
-                  <h3 className={styles.label}>History</h3>
-                  <p>No activity history available.</p>
+
+                <div className={styles.socialInfo}>
+                  <h4>Social Media</h4>
+                  <div className={styles.socialsList}>
+                    {user.instagram && (
+                      <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noreferrer">
+                        <IconInstagram />
+                      </a>
+                    )}
+                    {user.facebook && (
+                      <a href={`https://facebook.com/${user.facebook}`} target="_blank" rel="noreferrer">
+                        <IconFacebook />
+                      </a>
+                    )}
+                    {user.twitter && (
+                      <a href={`https://twitter.com/${user.twitter}`} target="_blank" rel="noreferrer">
+                        <IconX />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right Side */}
-          <div className={styles.rightPanel}>
-            <h3 className={styles.sectionTitle}>User Information</h3>
-            <ul className={styles.infoList}>
-              <li><span className={styles.infoLabel}>Technology</span></li>
-              <li><BsGenderMale className={styles.icon} /> {user.gender || "N/A"}</li>
-              <li><FaMapMarkerAlt className={styles.icon} /> {user.address || "Not provided"}</li>
-              <li><FaPhone className={styles.icon} /> {user.phone || "Not provided"}</li>
-              <li><FaEnvelope className={styles.icon} /> {user.email || "Not provided"}</li>
-            </ul>
-
-            <div className={styles.socialSection}>
-              <h4 className={styles.socialTitle}>Social Media</h4>
-              <div className={styles.socialIcons}>
-                {user.facebook && <FaFacebook className={styles.socialIcon} />}
-                {user.instagram && <FaInstagram className={styles.socialIcon} />}
-                {user.twitter && <FaTwitter className={styles.socialIcon} />}
-                {user.linkedin && <FaLinkedin className={styles.socialIcon} />}
               </div>
             </div>
-          </div>
+          )}
+
+          {activeTab === "events" && (
+            <div className={styles.tabContent}>
+              <h3 className={styles.label}>Your Booked Events</h3>
+              <EventsReserved />
+            </div>
+          )}
+
+          {activeTab === "history" && (
+            <div className={styles.tabContent}>
+              <h3 className={styles.label}>Past Bookings</h3>
+              <EventHistory />
+            </div>
+          )}
+
+          {activeTab === "edit" && (
+            <div className={styles.tabContent}>
+              <h3 className={styles.label}>Edit Profile Information</h3>
+              <EditInfoTab />
+            </div>
+          )}
         </div>
       </div>
     </>
   );
-};
-
-export default ProfilePage;
+}

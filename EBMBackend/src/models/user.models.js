@@ -1,6 +1,20 @@
-import mongoose,{Schema} from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
 
+const addressSchema = new Schema({
+  province: { type: String, trim: true },
+  district: { type: String, trim: true },
+  city: { type: String, trim: true },
+  street: { type: String, trim: true },
+  lat: { type: Number },
+  long: { type: Number },
+}, { _id: false });
+
+const socialLinksSchema = new Schema({
+  facebook: { type: String, trim: true, default: "" },
+  instagram: { type: String, trim: true, default: "" },
+  x: { type: String, trim: true, default: "" }, // formerly Twitter
+}, { _id: false });
 
 const userSchema = new Schema({
   username: {
@@ -31,43 +45,45 @@ const userSchema = new Schema({
     default: "",
     sparse: true,
   },
+  gender: {
+    type: String,
+    enum: ["male", "female", "other", "prefer_not_to_say"],
+    default: "prefer_not_to_say",
+  },
   password: {
     type: String,
     required: [true, "Password is required"],
     max: [16, "At most 16 characters"],
     min: [8, "Must be at least 8 characters"],
-    select:false,
+    select: false,
   },
   address: {
-    type: String,
-    trim: true,
-    index: true,
-    default:"",
+    type: addressSchema,
+    default: {},
+  },
+  socialLinks: {
+    type: socialLinksSchema,
+    default: {},
   },
   profileImg: {
     type: String,
-    default:""
+    default: "",
   },
   refreshToken: {
     type: String,
   },
-  isActive:
-  { 
+  isActive: {
     type: Boolean,
-     default: true 
+    default: true,
   },
-  isDeleted: 
-  {
-     type: Boolean,
-      default: false
+  isDeleted: {
+    type: Boolean,
+    default: false,
   },
-
 }, { timestamps: true });
 
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) {
-    return next();
-  }
+  if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
@@ -75,7 +91,6 @@ userSchema.pre("save", async function (next) {
 userSchema.methods.isPasswordCorrect = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
-
 
 const User = mongoose.model("User", userSchema);
 
