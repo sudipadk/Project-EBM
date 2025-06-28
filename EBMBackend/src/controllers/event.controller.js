@@ -90,7 +90,7 @@ const getAllEvents = asyncHandler(async (req, res) => {
   const events = await Event.find()
     .populate({
       path: "createdBy", // populate the entire createdBy ref (not "createdBy.id")
-      select: "name email",
+      select: "companyName email",
     })
     .sort({ createdAt: -1 });
 
@@ -107,7 +107,7 @@ const getSingleEvent = asyncHandler(async (req, res) => {
 
   const event = await Event.findById(id).populate({
     path: "createdBy", // same fix here
-    select: "name email",
+    select: "companyName email",
   });
 
   if (!event) {
