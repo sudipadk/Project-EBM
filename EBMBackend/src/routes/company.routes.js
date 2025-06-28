@@ -10,25 +10,29 @@ import {
   updateCompany,
   getCurrentCompany
 } from "../controllers/company.controller.js";
-import { verifyCompanyJWT, checkCompanyProfileComplete } from "../middlewares/auth.middleware.js";
+import {
+  verifyCompanyJWT,
+  verifyRefreshToken,
+  checkCompanyProfileComplete
+} from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// Public routes
+// ✅ Public routes
 router.post("/register", registerCompany);
 router.post("/login", loginCompany);
 
-// Token refresh
-// router.post("/refresh-token", verifyRefreshToken, refreshCompanyAccessToken);
+// ✅ Token refresh (IMPORTANT: place this BEFORE verifyCompanyJWT)
+router.post("/refresh-token", verifyRefreshToken, refreshCompanyAccessToken);
 
-// Authenticated routes
+// ✅ Authenticated routes
 router.use(verifyCompanyJWT);
 
 router.post("/logout", logoutCompany);
 router.get("/me", getCurrentCompany);
 router.patch("/change-password", changeCompanyPassword);
 
-// Profile completion
+// ✅ Profile completion
 router.post("/complete-profile",
   upload.fields([
     { name: "companyLogo", maxCount: 1 },
@@ -38,7 +42,7 @@ router.post("/complete-profile",
   completeCompanyProfile
 );
 
-// Routes requiring complete profile
+// ✅ Routes requiring complete profile
 router.use(checkCompanyProfileComplete);
 router.patch("/update", updateCompany);
 

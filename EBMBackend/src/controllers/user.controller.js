@@ -144,8 +144,16 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
 
 // ✅ Get Current User
 const getCurrentUser = asyncHandler(async (req, res) => {
-  return res.status(200).json(new ApiResponse(200, req.user, "Current user fetched successfully."));
+  if (!req.account) {
+    throw new ApiError(404, "User not found");
+  }
+
+  return res.status(200).json(
+    new ApiResponse(200, req.account, "User details retrieved successfully")
+  );
 });
+
+
 
 // ✅ Update User Profile
 const updateUserProfile = asyncHandler(async (req, res) => {
@@ -216,7 +224,6 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
   res.status(200).json(new ApiResponse(200, updatedUser, "Profile updated successfully"));
 });
-
 
 
 

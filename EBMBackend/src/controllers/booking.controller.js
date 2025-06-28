@@ -91,3 +91,19 @@ export const getUserCurrentEvents = asyncHandler(async (req, res) => {
     message: "Current booked events fetched successfully",
   });
 });
+
+export const getEventBookingsForCompany = asyncHandler(async (req, res) => {
+  const { eventId } = req.params;
+  const company = req.account; // from JWT
+
+  const event = await Event.findById(eventId);
+  if (!event) throw new ApiError(404, "Event not found.");
+
+  if (event.createdBy.toString() !== company._id.toString()) {
+    throw new ApiError(403, "You are not authorized to view bookings for this event.");
+  }
+
+  const bookings = await Booking.find({ eventId }).populate("userId", "name email phone profileImg");
+
+  res.status(200).json(new ApiResponse(200, bookings, "Bookings fetched successfully."));
+});

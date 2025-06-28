@@ -3,6 +3,7 @@ import {
   registerUser,
   loginUser,
   updateUserProfile,
+  getCurrentUser,
 } from "../controllers/user.controller.js";
 
 import { upload } from "../middlewares/multer.middleware.js";
@@ -12,6 +13,8 @@ const router = Router();
 
 router.post("/register-user", registerUser);
 router.post("/login", loginUser);
+
+router.get("/me", verifyJWT, getCurrentUser);
 
 // Protect profile update route with JWT and multer upload middleware
 router.put("/profile", verifyJWT, upload.single("image"), updateUserProfile);
