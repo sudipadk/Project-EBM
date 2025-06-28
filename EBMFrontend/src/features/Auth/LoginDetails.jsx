@@ -28,16 +28,17 @@ export default function LoginDetails() {
 
       // ✅ Extract access token, refresh token, and user/company data
       const {
-        accessToken: token,
+        accessToken,
         refreshToken,
         user,
         role = selectedRole,
         ...rest
       } = res.data;
+      
 
       const account = user || rest; // 'user' if present, otherwise use rest (company/admin)
 
-      if (!token || !account) {
+      if (!accessToken || !account) {
         throw new Error("Access token or account data missing");
       }
 
@@ -45,8 +46,8 @@ export default function LoginDetails() {
       account.role = role;
 
       // ✅ Save to context/localStorage
-      login(account, token);
-      localStorage.setItem("accessToken", token);
+      login(user || rest, accessToken);
+      localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
 
       toast.success("Login successful!", { autoClose: 2000, position: "top-right" });
