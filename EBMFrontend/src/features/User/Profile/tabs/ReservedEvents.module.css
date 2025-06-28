@@ -1,0 +1,38 @@
+.mainWrapper {
+    padding: 2rem;
+    background-color: #f9f9f9;
+    min-height: 80vh;
+  }
+  
+  .header {
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 0.5rem;
+  }
+  
+  .header h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  .message {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #666;
+    margin-top: 2rem;
+  }
+  
+  .messageError {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #c0392b;
+    margin-top: 2rem;
+  }
+  
+  .eventsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  
