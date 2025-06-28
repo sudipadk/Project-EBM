@@ -6,6 +6,8 @@ import SearchBar from "./SearchBar"
 import { cns } from "../utils/classNames"
 import { IconOrganizationBuilding } from "./icons/IconOrganizationBuilding";
 import { IconPeoplePlus } from "./icons/IconPeoplePlus";
+import { IconCross } from "./icons/IconCross";
+import LogoutButton from "../features/User/Profile/Logout";
 
 export default function OrganizationNavbar({ className = "" }) {
   return (
@@ -32,6 +34,11 @@ export default function OrganizationNavbar({ className = "" }) {
           <IconOrganizationBuilding />
           <span className={styles.navItemText}>Profile</span>
         </Link>
+
+        <div className={styles.navItem}>
+          <LogoutButton />
+          {/* <span className={styles.navItemText}>Logout</span> */}
+        </div>
       </div>
     </nav>
   )
