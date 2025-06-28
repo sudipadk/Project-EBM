@@ -1,11 +1,12 @@
 import { useState } from "react";
 import styles from "./CompanyProfile.module.css";
-import Button from "../../component/Button.jsx";
+import Button from "../../components/Button.jsx";
 import { cns } from "../../utils/classNames.js";
-import { IconPencil } from "../../component/icons/IconPencil.jsx";
-import AboutTab from "./profile/AboutTab.jsx";
+import { IconPencil } from "../../components/icons/IconPencil.jsx";
+import AboutTab from "./Profile/AboutTab.jsx";
 import EditTab from "./profile/EditTab.jsx";
-import JobsTab from "./profile/JobsTab.jsx";
+import JobsTab from "./Profile/EventsTab.jsx";
+import OrganizationNavbar from "../../components/OrganizationNavbar.jsx";
 
 export default function CompanyProfile() {
   const [activeTab, setActiveTab] = useState("about");
@@ -13,13 +14,14 @@ export default function CompanyProfile() {
   const industry = "Technology";
   const employeeCount = "500-1000 employees";
   const foundedYear = "Founded 2019";
-  const followerCount = "1K Followers";
+  // const followerCount = "1K Followers";
 
   const coverImageUrl = "/CoverImage.jpg";
   const profileImageUrl = "/CompanyProfileImage.png";
 
   return (
     <>
+    <OrganizationNavbar/>
       <section className={styles.heroSection}>
         <section className={styles.imagesSection}>
           <div className={styles.coverImage}>
@@ -81,7 +83,7 @@ export default function CompanyProfile() {
                 Jobs
               </button>
             </div>
-            <h3 className={styles.followers}>{followerCount}</h3>
+            {/* <h3 className={styles.followers}>{followerCount}</h3> */}
           </div>
 
           {activeTab === "about" && <AboutTab />}
