@@ -46,7 +46,7 @@ app.use("/api/v1/users",userRouter);
 app.use("/api/v1/events",eventRouter);
 app.use("/api/v1/companies",companyRouter);
 app.use("/api/v1/admin", adminRouter);
-app.use("/api/v1/bookings", bookingRoutes);
+app.use("/api/v1/registrations", bookingRoutes);
 
 
 app.get("/event",async (req, res) => {

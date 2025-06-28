@@ -1,7 +1,10 @@
 import { Booking } from "../models/booking.models.js";
+import Event from "../models/event.models.js";
+
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+
 
 export const createBooking = asyncHandler(async (req, res) => {
   const { eventId, phone } = req.body;
@@ -31,4 +34,60 @@ export const createBooking = asyncHandler(async (req, res) => {
   });
 
   res.status(201).json(new ApiResponse(201, booking, "Booking successful"));
+});
+
+
+// GET: Fetch all past events booked by a user
+export const getUserPastEvents = asyncHandler(async (req, res) => {
+  const user = req.account; // From verifyJWT middleware
+
+  const pastBookings = await Booking.find({
+    userId: user._id,
+    status: "confirmed",
+  })
+    .populate({
+      path: "eventId",
+      match: { endDate: { $lt: new Date() } },
+    })
+    .sort({ bookingDate: -1 });
+
+  // Filter out bookings where event didn't match the date filter
+  const pastEvents = pastBookings
+    .filter((b) => b.eventId)
+    .map((b) => ({
+      event: b.eventId,
+      bookedAt: b.bookingDate,
+    }));
+
+  res.status(200).json(new ApiResponse(200, pastEvents, "Past events fetched successfully"));
+});
+
+
+export const getUserCurrentEvents = asyncHandler(async (req, res) => {
+  const user = req.account; // from verifyJWT middleware
+
+  const currentBookings = await Booking.find({
+    userId: user._id,
+    status: "confirmed",
+  })
+    .populate({
+      path: "eventId",
+      match: { endDate: { $gte: new Date() } }, // event still ongoing or upcoming
+    })
+    .sort({ bookingDate: -1 });
+
+  // Filter out bookings where event didn't match the filter
+  const currentEvents = currentBookings
+    .filter((b) => b.eventId)
+    .map((b) => ({
+      event: b.eventId,
+      bookedAt: b.bookingDate,
+    }));
+
+  res.status(200).json({
+    statusCode: 200,
+    success: true,
+    data: currentEvents,
+    message: "Current booked events fetched successfully",
+  });
 });
