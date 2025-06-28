@@ -33,6 +33,8 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 import UserManagement from "./pages/Admin/UserManagement";
 import ViewUserDetails from "./pages/Admin/ViewUserDetails";
 import AdminChangePassword from "./pages/Admin/AdminChangePassword";
+import VerifyCompany from "./pages/Admin/VerifyCompany";
+import EventBookings from "./features/Organization/Event/EventBookings";
 
 
 
@@ -77,8 +79,9 @@ function App() {
 
             <Route element={<ProtectedRoute allowedRoles={["company"]} />}>
               <Route path="/org/Dashboard" element={<DashboardPage />} />
-              <Route path="org/orgProfile" element={<CompanyProfileView />} />
-              <Route path="org/postEvent" element={<PostEvent />} />
+              <Route path="/org/orgProfile" element={<CompanyProfileView />} />
+              <Route path="/org/postEvent" element={<PostEvent />} />
+              <Route path="/company/events/:id/bookings" element={<EventBookings />} />
               {/* <Route path="/org/orgProfile" element={<ProfilePage />} /> */}
               {/* <Route path="/org/orgProfile" element={<Profile />} /> */}
               {/* <Route path="/events" element={<EventList />} /> */}
@@ -91,6 +94,8 @@ function App() {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/user-management" element={<UserManagement />} />
               <Route path="/admin/single-user-details" element={<ViewUserDetails />} />
+              <Route path="/admin/allCompanies" element={<VerifyCompany />} />
+              {/* <Route path="/admin/single-company-details" element={<AdminDashboard />} /> */}
               <Route path="/admin/changePassword" element={<AdminChangePassword />} />
             </Route>
 

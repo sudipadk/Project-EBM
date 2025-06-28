@@ -6,6 +6,7 @@ import {
   updateEvent,
   deleteEvent,
   searchEvents,
+  getCompanyEvents,
 } from "../controllers/event.controller.js";
 
 import { upload } from "../middlewares/multer.middleware.js";
@@ -38,6 +39,16 @@ router.delete(
   checkCompanyProfileComplete,
   deleteEvent
 );
+
+router.get(
+  "/company/me",
+  verifyCompanyJWT,
+  checkCompanyProfileComplete,
+  getCompanyEvents
+);
+
+
+
 
 // ✅ Public routes
 router.get("/search", searchEvents);

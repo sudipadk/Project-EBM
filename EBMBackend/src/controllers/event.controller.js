@@ -208,6 +208,19 @@ const searchEvents = asyncHandler(async (req, res) => {
   }
 });
 
+
+
+
+const getCompanyEvents = asyncHandler(async (req, res) => {
+  const companyId = req.account._id;
+
+  const events = await Event.find({ createdBy: companyId }).sort({ createdAt: -1 });
+
+  res.status(200).json(
+    new ApiResponse(200, events, "Fetched all events created by the company")
+  );
+});
+
 export {
   createEvent,
   getAllEvents,
@@ -215,4 +228,5 @@ export {
   updateEvent,
   deleteEvent,
   searchEvents,
+  getCompanyEvents,
 };

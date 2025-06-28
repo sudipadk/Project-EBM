@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
-import styles from "./EventCard.module.css";
-import { IconEyeOpen } from "./icons/IconEyeOpen.jsx";
-import { IconHourglass } from "./icons/IconHourglass.jsx";
-import { IconLightBulb } from "./icons/IconLightBulb.jsx";
-import Tag from "./Tag.jsx";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import styles from "./EventCard.module.css"; // Update path if needed
 
 export default function EventCard({
+  _id,
   eventTitle,
+  banner,
   organizer,
+  address,
   startDate,
   endDate,
   startTime,
@@ -16,55 +16,62 @@ export default function EventCard({
   eventType,
   tags = [],
   views,
-  _id,
-  // banner
+  isOwnedByMe = false,
 }) {
-  const formatDate = (date) =>
-    new Date(date).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (isOwnedByMe) {
+      navigate(`/company/events/${_id}/bookings`);
+    } else {
+      navigate(`/events/${_id}`);
+    }
+  };
 
   return (
-    <Link to={`/event/${_id}`} className={styles.cardLink}>
-      <div className={styles.card}>
-        <div className={styles.imageWrapper}>
-          <img
-            src= "/public/hackathon.jpeg"
-            alt={eventTitle}
-            className={styles.banner}
-          />
+    <div className={styles.card} onClick={handleClick}>
+      <div className={styles.imageWrapper}>
+        <img
+          src={banner || "/default-event.jpg"}
+          alt={eventTitle}
+          className={styles.banner}
+        />
+      </div>
+
+      <div className={styles.details}>
+        <h3 className={styles.title}>{eventTitle}</h3>
+        <p className={styles.organizer}>{organizer}</p>
+        <p className={styles.address}>{address}</p>
+
+        <div className={styles.dateTime}>
+          <span>
+            {new Date(startDate).toLocaleDateString()} -{" "}
+            {new Date(endDate).toLocaleDateString()}
+          </span>
+          <span>
+            {startTime} - {endTime}
+          </span>
         </div>
 
-        <div className={styles.content}>
-          <h2 className={styles.title}>{eventTitle}</h2>
-          <p className={styles.organizer}>
-            Organized by: <strong>{organizer || "Unknown"}</strong>
-          </p>
-          <p className={styles.type}><strong>Type:</strong> {eventType}</p>
+        <p className={styles.eventType}>
+          <strong>Type:</strong> {eventType}
+        </p>
+        <p className={styles.price}>
+          <strong>Price:</strong> {price === 0 ? "Free" : `Rs. ${price}`}
+        </p>
 
+        {tags.length > 0 && (
           <div className={styles.tags}>
-            <IconLightBulb />
-            {tags.slice(0, 3).map((tag, i) => (
-              <Tag key={i} tags={tag} />
+            {tags.map((tag, idx) => (
+              <span key={idx} className={styles.tag}>
+                {tag}
+              </span>
             ))}
           </div>
-        </div>
+        )}
 
-        <div className={styles.footer}>
-          <div className={styles.date}>
-            <IconHourglass />
-            <span>
-              {formatDate(startDate)} - {formatDate(endDate)} | {startTime} - {endTime}
-            </span>
-          </div>
-          <div className={styles.meta}>
-            <span><IconEyeOpen /> {views} views</span>
-            <span className={styles.price}>${price}</span>
-          </div>
-        </div>
+        <p className={styles.views}>{views} views</p>
       </div>
-    </Link>
+    </div>
   );
 }
