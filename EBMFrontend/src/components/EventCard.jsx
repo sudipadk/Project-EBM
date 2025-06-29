@@ -24,7 +24,7 @@ export default function EventCard({
     if (isOwnedByMe) {
       navigate(`/company/events/${_id}/bookings`);
     } else {
-      navigate(`/events/${_id}`);
+      navigate(`/event/${_id}`);
     }
   };
 

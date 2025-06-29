@@ -35,6 +35,7 @@ import ViewUserDetails from "./pages/Admin/ViewUserDetails";
 import AdminChangePassword from "./pages/Admin/AdminChangePassword";
 import VerifyCompany from "./pages/Admin/VerifyCompany";
 import EventBookings from "./features/Organization/Event/EventBookings";
+import EventEdit from "./features/Organization/Event/EventEdit";
 
 
 
@@ -81,6 +82,7 @@ function App() {
               <Route path="/org/Dashboard" element={<DashboardPage />} />
               <Route path="/org/orgProfile" element={<CompanyProfileView />} />
               <Route path="/org/postEvent" element={<PostEvent />} />
+              <Route path="/events/:id/edit" element={<EventEdit />} />
               <Route path="/company/events/:id/bookings" element={<EventBookings />} />
               {/* <Route path="/org/orgProfile" element={<ProfilePage />} /> */}
               {/* <Route path="/org/orgProfile" element={<Profile />} /> */}
