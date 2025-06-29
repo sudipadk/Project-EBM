@@ -5,12 +5,13 @@ import { cns } from "../../utils/classNames.js";
 import { IconPencil } from "../../components/icons/IconPencil.jsx";
 import AboutTab from "./Profile/AboutTab.jsx";
 import EditTab from "./profile/EditTab.jsx";
-import JobsTab from "./Profile/EventsTab.jsx";
+// import JobsTab from "./Profile/EventsTab.jsx";
 import OrganizationNavbar from "../../components/OrganizationNavbar.jsx";
+import EventsTab from "./Profile/EventsTab.jsx";
 
 export default function CompanyProfile() {
   const [activeTab, setActiveTab] = useState("about");
-  const companyName = "TechCorp Inc.";
+  const companyName = "Adk Soft Solutions.";
   const industry = "Technology";
   const employeeCount = "500-1000 employees";
   const foundedYear = "Founded 2019";
@@ -76,11 +77,11 @@ export default function CompanyProfile() {
                 type="button"
                 className={cns(
                   styles.tab,
-                  activeTab === "jobs" && styles.activeTab
+                  activeTab === "events" && styles.activeTab
                 )}
-                onClick={() => setActiveTab("jobs")}
+                onClick={() => setActiveTab("events")}
               >
-                Jobs
+                Events
               </button>
             </div>
             {/* <h3 className={styles.followers}>{followerCount}</h3> */}
@@ -88,7 +89,7 @@ export default function CompanyProfile() {
 
           {activeTab === "about" && <AboutTab />}
 
-          {activeTab === "jobs" && <JobsTab />}
+          {activeTab === "events" && <EventsTab />}
 
           {activeTab === "edittab" && <EditTab />}
         </section>
