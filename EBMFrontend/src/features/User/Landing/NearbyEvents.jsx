@@ -43,7 +43,7 @@ export default function NearbyEvents() {
               key={event._id}
               _id={event._id}
               eventTitle={event.eventTitle}
-              organizer={event.organizer?.name || "Unknown Organizer"}
+              organizer={event.createdBy?.companyName || "Unknown Organizer"}
               address={event.address || "Online / Not Provided"}
               startDate={event.startDate}
               endDate={event.endDate}
