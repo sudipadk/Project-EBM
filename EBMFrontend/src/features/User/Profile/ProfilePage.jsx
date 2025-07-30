@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import styles from "./ProfilePage.module.css";
 import Button from "../../../components/Button.jsx";
 import { IconUserProfile } from "../../../components/icons/IconUserProfile.jsx";
@@ -12,13 +13,50 @@ import { useAuth } from "../../../context/AuthContext.jsx";
 import UserNavbar from "../../../components/UserNavbar.jsx";
 import EventHistory from "./tabs/EventHistory.jsx";
 import EventsReserved from "./tabs/ReservedEvents.jsx";
-import EditInfoTab from "./tabs/EditInfoTab.jsx"; // ✅ Import Edit Tab
+import EditInfoTab from "./tabs/EditInfoTab.jsx";
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("about");
-  const { user } = useAuth();
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showEditTab, setShowEditTab] = useState(false); // ✅ state to show/hide Edit tab
+  const { accessToken } = useAuth();
 
-  if (!user) return <p>Loading user profile...</p>;
+  const api = axios.create({
+    baseURL: "http://localhost:4000/api/v1",
+    withCredentials: true,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const fetchUserProfile = async () => {
+      try {
+        const res = await api.get("/users/me");
+        setUserData(res.data?.data || null);
+      } catch (err) {
+        console.error("Error fetching user profile:", err.response?.data || err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, [accessToken]);
+
+  if (loading) return <p>Loading user profile...</p>;
+  if (!userData) return <p>Unable to load profile data.</p>;
+
+  const fullAddress = userData.address
+    ? `${userData.address.street || ""}, ${userData.address.city || ""}, ${userData.address.district || ""}, ${userData.address.province || ""}`
+    : "Unknown Location";
+
+  const avatar = userData.profileImage?.trim()
+  ? `http://localhost:4000/${userData.profileImage}`
+  : "https://avatars.githubusercontent.com/u/1?v=4";
 
   return (
     <>
@@ -26,18 +64,17 @@ export default function ProfilePage() {
       <div className={styles.container}>
         <div className={styles.profileHeader}>
           <div className={styles.profileInfo}>
-            <img
-              src={user.profileImg || "https://avatars.githubusercontent.com/u/1?v=4"}
-              alt="avatar"
-              className={styles.avatar}
-            />
+            <img src={avatar} alt="avatar" className={styles.avatar} />
             <div>
-              <h2 className={styles.name}>{user.name || "Full Name"}</h2>
-              <p className={styles.location}>{user.address || "Unknown Location"}</p>
+              <h2 className={styles.name}>{userData.name || "Full Name"}</h2>
+              <p className={styles.location}>{fullAddress}</p>
             </div>
           </div>
           <Button
-            onClick={() => setActiveTab("edit")}
+            onClick={() => {
+              setShowEditTab(true); // ✅ reveal Edit tab
+              setActiveTab("edit"); // ✅ switch to Edit tab
+            }}
             layout="fit"
             icon={<IconUserProfile />}
             fill="fill"
@@ -48,34 +85,18 @@ export default function ProfilePage() {
 
         <div className={styles.tabsContainer}>
           <div className={styles.tabs}>
-            <button
-              type="button"
-              className={`${styles.tab} ${activeTab === "about" ? styles.activeTab : ""}`}
-              onClick={() => setActiveTab("about")}
-            >
-              About
-            </button>
-            <button
-              type="button"
-              className={`${styles.tab} ${activeTab === "events" ? styles.activeTab : ""}`}
-              onClick={() => setActiveTab("events")}
-            >
-              Events
-            </button>
-            <button
-              type="button"
-              className={`${styles.tab} ${activeTab === "history" ? styles.activeTab : ""}`}
-              onClick={() => setActiveTab("history")}
-            >
-              History
-            </button>
-            <button
-              type="button"
-              className={`${styles.tab} ${activeTab === "edit" ? styles.activeTab : ""}`}
-              onClick={() => setActiveTab("edit")}
-            >
-              Edit
-            </button>
+            {["about", "events", "history"]
+              .concat(showEditTab ? ["edit"] : []) // ✅ conditionally include Edit tab
+              .map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ""}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                </button>
+              ))}
           </div>
         </div>
 
@@ -84,9 +105,9 @@ export default function ProfilePage() {
             <div className={styles.aboutContent}>
               <div className={styles.aboutLeft}>
                 <div className={styles.introSection}>
-                  <h2>About {user.name}</h2>
+                  <h2>About {userData.name}</h2>
                   <div className={styles.aboutText}>
-                    <p>{user.description || "No description provided."}</p>
+                    <p>{userData.description || "No description provided."}</p>
                   </div>
                 </div>
               </div>
@@ -95,27 +116,27 @@ export default function ProfilePage() {
                 <div className={styles.userOtherInfo}>
                   <h2>User Information</h2>
                   <div className={styles.infoList}>
-                    <span><IconLocationPinned /> {user.address || "Not provided"}</span>
-                    <span><IconPhone /> {user.phone || "Not provided"}</span>
-                    <span><IconEnvelope /> {user.email || "Not provided"}</span>
+                    <span><IconLocationPinned /> {fullAddress}</span>
+                    <span><IconPhone /> {userData.phone || "Not provided"}</span>
+                    <span><IconEnvelope /> {userData.email || "Not provided"}</span>
                   </div>
                 </div>
 
                 <div className={styles.socialInfo}>
                   <h4>Social Media</h4>
                   <div className={styles.socialsList}>
-                    {user.instagram && (
-                      <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noreferrer">
+                    {userData.socialLinks?.instagram && (
+                      <a href={userData.socialLinks.instagram} target="_blank" rel="noreferrer">
                         <IconInstagram />
                       </a>
                     )}
-                    {user.facebook && (
-                      <a href={`https://facebook.com/${user.facebook}`} target="_blank" rel="noreferrer">
+                    {userData.socialLinks?.facebook && (
+                      <a href={userData.socialLinks.facebook} target="_blank" rel="noreferrer">
                         <IconFacebook />
                       </a>
                     )}
-                    {user.twitter && (
-                      <a href={`https://twitter.com/${user.twitter}`} target="_blank" rel="noreferrer">
+                    {userData.socialLinks?.x && (
+                      <a href={userData.socialLinks.x} target="_blank" rel="noreferrer">
                         <IconX />
                       </a>
                     )}
@@ -139,10 +160,10 @@ export default function ProfilePage() {
             </div>
           )}
 
-          {activeTab === "edit" && (
+          {activeTab === "edit" && showEditTab && ( // ✅ show only if activated
             <div className={styles.tabContent}>
               <h3 className={styles.label}>Edit Profile Information</h3>
-              <EditInfoTab />
+              <EditInfoTab userData={userData} />
             </div>
           )}
         </div>

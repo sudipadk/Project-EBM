@@ -8,7 +8,14 @@ import { asyncHandler } from "../utils/asyncHandler.js";
  * Middleware to verify JWT and attach user/company to request
  */
 export const verifyJWT = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+  const authHeader = req.header("Authorization");
+  let token = req.cookies?.accessToken;
+
+  if (!token && authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.split(" ")[1];
+  }
+ console.log("verifyJWT token:", token); 
+ 
   if (!token) throw new ApiError(401, "Unauthorized request");
 
   const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
@@ -27,11 +34,18 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   next();
 });
 
+
 /**
  * Middleware specifically for company authentication
  */
 export const verifyCompanyJWT = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+  const authHeader = req.header("Authorization");
+  let token = req.cookies?.accessToken;
+
+  if (!token && authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.split(" ")[1];
+  }
+
   if (!token) throw new ApiError(401, "Unauthorized request");
 
   const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
@@ -46,6 +60,7 @@ export const verifyCompanyJWT = asyncHandler(async (req, res, next) => {
   req.role = "company";
   next();
 });
+
 
 /**
  * Middleware to check if company has completed profile

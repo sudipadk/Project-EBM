@@ -2,6 +2,9 @@ import express from 'express'
 import  dotenv  from 'dotenv';
 import cors from 'cors';
 import  cookieParser  from 'cookie-parser';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
 
 dotenv.config();
 const app = express();
@@ -19,15 +22,8 @@ app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(express.static('public'));
 app.use(cookieParser());
 
-
-// console.log("ACCESS_TOKEN_EXPIRY =", process.env.ACCESS_TOKEN_EXPIRY);
-// console.log("REFRESH_TOKEN_EXPIRY =", process.env.REFRESH_TOKEN_EXPIRY);
-
-// import bcrypt from "bcrypt";
-
-// const password = "Admin@123";
-// const hash = await bcrypt.hash(password, 10);
-// console.log(hash);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 
 

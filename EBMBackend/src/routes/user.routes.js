@@ -17,6 +17,6 @@ router.post("/login", loginUser);
 router.get("/me", verifyJWT, getCurrentUser);
 
 // Protect profile update route with JWT and multer upload middleware
-router.put("/profile", verifyJWT, upload.single("image"), updateUserProfile);
+router.put("/profile", verifyJWT, upload.single("profileImage"), updateUserProfile);
 
 export default router;

@@ -8,7 +8,7 @@ import { IconX } from "../../../../components/icons/IconX";
 import { useAuth } from "../../../../context/AuthContext";
 
 const EditUserProfile = () => {
-  const { user, token, login } = useAuth();
+  const { user, accessToken, login } = useAuth();
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -74,9 +74,11 @@ const EditUserProfile = () => {
     setLoading(true);
     setError("");
 
+    // console.log("Token before request:", accessToken);
+
     try {
       const data = new FormData();
-              data.append("name", fullName);
+              data.append("name", formData.firstName + " " + formData.lastName);
               data.append("phone", formData.phone);
               data.append("email", formData.email);
               data.append("gender", formData.gender);
@@ -106,7 +108,7 @@ const EditUserProfile = () => {
       const res = await fetch("http://localhost:4000/api/v1/users/profile", {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${accessToken}`,
         },
         body: data,
       });
@@ -114,7 +116,7 @@ const EditUserProfile = () => {
       if (!res.ok) throw new Error("Failed to update profile");
 
       const resData = await res.json();
-      login(resData.data, token);
+      login(resData.data, accessToken);
       alert("Profile updated successfully");
     } catch (err) {
       setError(err.message || "Something went wrong");

@@ -155,18 +155,17 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 
 
 
-// ✅ Update User Profile
+// ✅ updateUserProfile (local image saving version)
+
 const updateUserProfile = asyncHandler(async (req, res) => {
   const userId = req.account?._id;
   const { name, username, email, phone } = req.body;
 
-  let address;
-  let socialLinks;
+  let address = req.body.address;
+  let socialLinks = req.body.socialLinks;
 
-  // Helper function to safely parse JSON strings or accept objects
   const parseField = (field, fieldName) => {
     if (!field) return undefined;
-
     if (typeof field === "string") {
       try {
         return JSON.parse(field);
@@ -180,8 +179,8 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     }
   };
 
-  address = parseField(req.body.address, "address");
-  socialLinks = parseField(req.body.socialLinks, "socialLinks");
+  address = parseField(address, "address");
+  socialLinks = parseField(socialLinks, "socialLinks");
 
   const updateData = {};
 
@@ -207,14 +206,10 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   if (address) updateData.address = address;
   if (socialLinks) updateData.socialLinks = socialLinks;
 
+  // ✅ Local file system image handling
   if (req.file) {
-    const cloudUrl = await uploadToCloudinary(req.file.path, "user_profiles");
-    updateData.profileImage = cloudUrl;
-
-    // Optionally remove local file after upload
-    fs.unlink(req.file.path, (err) => {
-      if (err) console.error("Failed to remove temp file:", err);
-    });
+    const relativePath = req.file.path.replace(/\\/g, "/");
+    updateData.profileImage = relativePath;
   }
 
   const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
@@ -224,7 +219,6 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
   res.status(200).json(new ApiResponse(200, updatedUser, "Profile updated successfully"));
 });
-
 
 
 
