@@ -68,7 +68,13 @@ export default function ViewUserDetails() {
           <p><strong>Username:</strong> {user.username}</p>
           <p><strong>Email:</strong> {user.email}</p>
           <p><strong>Phone:</strong> {user.phone}</p>
-          <p><strong>Address:</strong> {user.address}</p>
+          <p>
+            <strong>Address:</strong>{" "}
+            {user.address
+              ? `${user.address?.street || ""}, ${user.address?.city || ""}, ${user.address?.district || ""}, ${user.address?.province || ""} (Lat: ${user.address?.lat || "N/A"}, Long: ${user.address?.long || "N/A"})`
+              : "N/A"}
+          </p>
+
           <p><strong>Status:</strong> {user.isActive ? "Active" : "Deactivated"}</p>
         </div>
       </div>

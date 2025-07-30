@@ -60,7 +60,11 @@ export default function UserManagement() {
                 <tr key={user._id}>
                   <td>{index + 1}</td>
                   <td>{user.name}</td>
-                  <td>{user.address}</td>
+                  <td>
+                      {user.address
+                        ? `${user.address.province}, ${user.address.district}, ${user.address.city}, ${user.address.street}`
+                        : "N/A"}
+                    </td>
                   <td>{user.email}</td>
                   <td>
                     <Button onClick={() => handleView(user)}>View</Button>
