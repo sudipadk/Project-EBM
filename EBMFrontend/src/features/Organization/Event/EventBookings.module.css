@@ -10,6 +10,18 @@ h2 {
   font-weight: 600;
   color: var(--neutral90);
 }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.6rem;
+}
+
+.editBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
 
 .tableWrapper {
   overflow-x: auto;

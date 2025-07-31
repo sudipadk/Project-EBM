@@ -1,38 +1,73 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import styles from "./EventBookings.module.css";
 import OrganizationNavbar from "../../../components/OrganizationNavbar";
+import { IconPencil } from "../../../components/icons/IconPencil.jsx";
+import Button from "../../../components/Button.jsx";
 
 export default function EventBookings() {
   const { id } = useParams(); // eventId
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [eventStartTime, setEventStartTime] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchBookings = async () => {
+    const fetchBookingsAndEvent = async () => {
       try {
-        const res = await axios.get(`http://localhost:4000/api/v1/registrations/event/${id}`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-          },
-        });
-        setBookings(res.data.data);
+        // Fetch bookings
+        const bookingsRes = await axios.get(
+          `http://localhost:4000/api/v1/registrations/event/${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            },
+          }
+        );
+        setBookings(bookingsRes.data.data);
+
+        // Fetch event details (to get start time)
+        const eventRes = await axios.get(
+          `http://localhost:4000/api/v1/events/${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            },
+          }
+        );
+        setEventStartTime(new Date(eventRes.data.data.startDate + "T" + eventRes.data.data.startTime));
       } catch (err) {
-        console.error("Error fetching bookings", err);
+        console.error("Error fetching bookings or event data", err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBookings();
+    fetchBookingsAndEvent();
   }, [id]);
+
+  const canEdit = eventStartTime && eventStartTime > new Date();
 
   return (
     <>
       <OrganizationNavbar />
       <div className={styles.container}>
-        <h2>Users Booked for this Event</h2>
+        <div className={styles.header}>
+          <h2>Users Booked for this Event</h2>
+
+          {canEdit && (
+            <Button
+              className={styles.editBtn}
+              onClick={() => navigate(`/org/edit-event/${id}`)}
+              fill="outline"
+              layout="sm"
+              color="neutralLight"
+            >
+              <IconPencil /> Edit Event
+            </Button>
+          )}
+        </div>
 
         {loading ? (
           <p>Loading...</p>
