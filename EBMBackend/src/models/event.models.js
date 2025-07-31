@@ -43,7 +43,7 @@ const eventSchema = new Schema(
     },
     eventType: {
       type: String,
-      enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar","Hackathon"],
+      enum: ["Conference", "Workshop", "Meetup", "Seminar", "Webinar","Hackathon","Music Festival","Art Exhibition","Product Launch", "Tech Expo","Food Fair","Mobile Launch","Virtual Event"],
       required: true,
     },
     tags: [String],
@@ -52,7 +52,7 @@ const eventSchema = new Schema(
       default: 0,
     },
     banner: {
-      type: String, // Cloudinary image URL
+      type: String,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
