@@ -14,8 +14,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   if (!token && authHeader && authHeader.startsWith("Bearer ")) {
     token = authHeader.split(" ")[1];
   }
- console.log("verifyJWT token:", token); 
- 
+
   if (!token) throw new ApiError(401, "Unauthorized request");
 
   const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
@@ -131,8 +130,8 @@ export const verifyRefreshToken = asyncHandler(async (req, res, next) => {
 
   if (!account) throw new ApiError(401, "Invalid refresh token");
 
-  console.log("Decoded refresh token:", decoded);
-console.log("Matched account:", account);
+//   console.log("Decoded refresh token:", decoded);
+// console.log("Matched account:", account);
 
   req.account = account;
   req.role = decoded.role;
