@@ -42,6 +42,7 @@ const EditUserProfile = () => {
         phone: user.phone || "",
         email: user.email || "",
         gender: user.gender || "",
+        profileImage: user.profileImage || "",
         province: user.address?.province || "",
         district: user.address?.district || "",
         city: user.address?.city || "",
@@ -51,7 +52,7 @@ const EditUserProfile = () => {
         facebook: user.socialLinks?.facebook || "",
         instagram: user.socialLinks?.instagram || "",
         x: user.socialLinks?.x || "",
-        about: user.about || "",
+        about: user.description || "",
       });
     }
   }, [user]);
@@ -73,8 +74,6 @@ const EditUserProfile = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
-    // console.log("Token before request:", accessToken);
 
     try {
       const data = new FormData();
@@ -101,7 +100,7 @@ const EditUserProfile = () => {
               }));
 
               if (imageFile) {
-                data.append("image", imageFile);
+                data.append("profileImage", imageFile);
               }
 
 

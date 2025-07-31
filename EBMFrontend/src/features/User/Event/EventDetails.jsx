@@ -4,12 +4,16 @@ import axios from 'axios';
 import styles from './EventDetails.module.css';
 import UserNavbar from '../../../components/UserNavbar';
 import Footer from '../../../components/Footer';
+import { useAuth } from '../../../context/AuthContext'; // ⬅️ import your custom hook
 
 const EventDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { user, accessToken } = useAuth(); // ⬅️ get user and token
   const [event, setEvent] = useState(null);
+  const [hasBooked, setHasBooked] = useState(false);
 
+  // Fetch event details
   useEffect(() => {
     const fetchEvent = async () => {
       try {
@@ -23,12 +27,41 @@ const EventDetails = () => {
     fetchEvent();
   }, [id]);
 
+  // Check if user has booked the event
+  useEffect(() => {
+    const checkBooking = async () => {
+      if (!user || !accessToken) return;
+
+      try {
+        const res = await axios.get(
+          `http://localhost:4000/api/v1/bookings/check?userId=${user._id}&eventId=${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+        setHasBooked(res.data.booked); // expects { booked: true/false }
+      } catch (err) {
+        console.error('Error checking booking:', err);
+      }
+    };
+
+    checkBooking();
+  }, [user, accessToken, id]);
+
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString(undefined, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
+  };
+
+  const isEventStarted = (startDateStr) => {
+    const now = new Date();
+    const start = new Date(startDateStr);
+    return start <= now;
   };
 
   if (!event) return <div>Loading...</div>;
@@ -45,12 +78,17 @@ const EventDetails = () => {
         <h1 className={styles.title}>{event.eventTitle}</h1>
         <p className={styles.views}>{event.views} views</p>
 
-        <button
-          className={styles.button}
-          onClick={() => navigate(`/event-checkout/${id}`)}
-        >
-          Reserve a spot {event.price === 0 ? '- Free' : `- Rs. ${event.price}`}
-        </button>
+        {/* ✅ Conditionally show "Reserve a Spot" */}
+        {
+          user && !hasBooked && !isEventStarted(event.startDate) && (
+            <button
+              className={styles.button}
+              onClick={() => navigate(`/event-checkout/${id}`)}
+            >
+              Reserve a spot {event.price === 0 ? '- Free' : `- Rs. ${event.price}`}
+            </button>
+          )
+        }
 
         <div className={styles.grid}>
           {/* Left Column */}

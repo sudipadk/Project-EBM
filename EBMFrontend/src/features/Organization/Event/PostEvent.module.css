@@ -159,6 +159,7 @@
     border: 1px solid var(--color-neutral-light);
     border-radius: 0.375rem;
     background-color: white;
+  font-family: "Poppins", serif;
     font-size: 1rem;
     color: var(--color-text-dark);
     transition: border-color 0.2s;

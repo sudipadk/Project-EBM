@@ -7,7 +7,7 @@ import { IconAdd } from "../../../components/icons/IconAdd";
 import { IconCross } from "../../../components/icons/IconCross";
 import styles from "./PostEvent.module.css";
 import ImageUpload from "../../../components/ImageUpload";
-import OrganizationNavbar from "../../../components/OrganizationNavBar";
+import OrganizationNavbar from "../../../components/OrganizationNavBar.jsx";
 
 
 import { useState } from "react";
@@ -20,6 +20,13 @@ const EVENT_TYPE_OPTIONS = [
   { value: "Meetup", label: "Meetup" },
   { value: "Exhibition", label: "Exhibition" },
   { value: "Hackathon", label: "Hackathon" },
+  { value: "Food Fest", label: "Food Fest" },
+  { value: "Bike Launch", label: "Bike Launch" },
+  { value: "Product Launch", label: "Product Launch" },
+  { value: "Tech Expo", label: "Tech Expo" },
+  { value: "Art Exhibition", label: "Art Exhibition" },
+  { value: "Music Festival", label: "Music Festival" },
+  { value: "Virtual Event", label: "Virtual Event" },
 ];
 
 const TAG_OPTIONS = [
@@ -31,6 +38,16 @@ const TAG_OPTIONS = [
   { value: "Startup", label: "Startup" },
   { value: "AI", label: "Artificial Intelligence" },
   { value: "Cloud", label: "Cloud Computing" },
+  { value: "Blockchain", label: "Blockchain" },
+  { value: "HealthTech", label: "HealthTech" },
+  { value: "FinTech", label: "FinTech" },
+  { value: "Sustainability", label: "Sustainability" },
+  { value: "Design", label: "Design" },
+  { value: "Marketing", label: "Marketing" },
+  { value: "Gaming", label: "Gaming" },
+  { value: "E-commerce", label: "E-commerce" },
+  { value: "Social Impact", label: "Social Impact" },
+  { value: "Community", label: "Community" },
 ];
 
 export default function PostEvent() {
@@ -115,7 +132,7 @@ export default function PostEvent() {
       toast.success("Event created successfully!");
       reset();
       setSelectedTags([]);
-      setTimeout(() => navigate("/events"), 1000);
+      setTimeout(() => navigate("/org/orgProfile"), 1000);
     } catch (error) {
       console.error("Error creating event:", error);
       toast.error(error?.response?.data?.message || "Failed to create event");
