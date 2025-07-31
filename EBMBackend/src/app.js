@@ -35,7 +35,7 @@ import companyRouter from './routes/company.routes.js';
 import adminRouter from "./routes/admin.routes.js";
 import event from './models/event.models.js'
 import bookingRoutes from "./routes/booking.routes.js";
-import paymentRoutes from "./routes/payment.routes.js";
+// import paymentRoutes from "./routes/payment.routes.js";
 
 
 // routes using
@@ -45,7 +45,7 @@ app.use("/api/v1/companies",companyRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/registrations", bookingRoutes);
 
-app.use("/api/v1/payment", paymentRoutes);
+// app.use("/api/v1/payment", paymentRoutes);
 
 
 

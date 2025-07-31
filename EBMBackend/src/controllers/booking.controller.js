@@ -1,6 +1,13 @@
 import { Booking } from "../models/booking.models.js";
 import Event from "../models/event.models.js";
 
+
+import Stripe from "stripe";
+import dotenv from "dotenv";
+dotenv.config();
+
+
+
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -107,3 +114,51 @@ export const getEventBookingsForCompany = asyncHandler(async (req, res) => {
 
   res.status(200).json(new ApiResponse(200, bookings, "Bookings fetched successfully."));
 });
+
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+export const createCheckoutSession = async (req, res) => {
+
+  console.log("💡 Incoming data to Stripe session:", req.body);
+  
+  try {
+    const { eventTitle, price, banner } = req.body;
+    try {    
+    
+        const imageUrl = banner 
+      ? `http://localhost:4000/uploads/${banner}` 
+      : undefined;
+
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        mode: 'payment',
+        line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product_data: {
+          name: eventTitle,
+          ...(imageUrl && { images: [imageUrl] }), // <-- Add only if exists
+        },
+            unit_amount:  Math.round(Number(price) * 100),
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: 'http://localhost:5173/event-registration-success',
+      cancel_url: 'http://localhost:5173/event-checkout/cancel',
+    });
+
+    console.log("✅ Stripe session created:", session.url);
+    res.status(200).json({ checkoutUrl: session.url });
+  } catch (stripeErr) {
+      console.error("❌ Stripe error:", stripeErr.message);
+      res.status(500).json({ error: 'Stripe session creation failed' });
+  }
+ 
+} catch (err) {
+    console.error("❌ Stripe checkout error:", err.message);
+    res.status(500).json({ error: 'Stripe session creation failed' });
+  }
+};
