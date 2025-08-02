@@ -3,17 +3,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import styles from './EventDetails.module.css';
 import UserNavbar from '../../../components/UserNavbar';
+import Button from '../../../components/Button';
 import Footer from '../../../components/Footer';
-import { useAuth } from '../../../context/AuthContext'; // ⬅️ import your custom hook
+import { useAuth } from '../../../context/AuthContext';
 
 const EventDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { user, accessToken } = useAuth(); // ⬅️ get user and token
+  const { user, accessToken } = useAuth();
   const [event, setEvent] = useState(null);
   const [hasBooked, setHasBooked] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
-  // Fetch event details
   useEffect(() => {
     const fetchEvent = async () => {
       try {
@@ -27,21 +29,20 @@ const EventDetails = () => {
     fetchEvent();
   }, [id]);
 
-  // Check if user has booked the event
   useEffect(() => {
     const checkBooking = async () => {
       if (!user || !accessToken) return;
 
       try {
         const res = await axios.get(
-          `http://localhost:4000/api/v1/bookings/check?userId=${user._id}&eventId=${id}`,
+          `http://localhost:4000/api/v1/registrations/check?userId=${user._id}&eventId=${id}`,
           {
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
           }
         );
-        setHasBooked(res.data.booked); // expects { booked: true/false }
+        setHasBooked(res.data.data.booked);
       } catch (err) {
         console.error('Error checking booking:', err);
       }
@@ -50,13 +51,37 @@ const EventDetails = () => {
     checkBooking();
   }, [user, accessToken, id]);
 
-  const formatDate = (dateStr) => {
-    return new Date(dateStr).toLocaleDateString(undefined, {
+  const handleCancelBooking = async () => {
+    setIsCancelling(true);
+    setCancelError('');
+    try {
+      await axios.post(
+        `http://localhost:4000/api/v1/registrations/cancel?eventId=${id}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      setHasBooked(false); // Update UI: booking canceled
+      alert('Your booking has been canceled successfully.');
+    } catch (err) {
+      console.error('Error canceling booking:', err);
+      setCancelError(
+        err.response?.data?.message || 'Failed to cancel booking. Please try again later.'
+      );
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const formatDate = (dateStr) =>
+    new Date(dateStr).toLocaleDateString(undefined, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-  };
 
   const isEventStarted = (startDateStr) => {
     const now = new Date();
@@ -76,19 +101,38 @@ const EventDetails = () => {
         </div>
 
         <h1 className={styles.title}>{event.eventTitle}</h1>
-        <p className={styles.views}>{event.views} views</p>
+        {/* <p className={styles.views}>{event.views} views</p> */}
 
-        {/* ✅ Conditionally show "Reserve a Spot" */}
-        {
-          user && !hasBooked && !isEventStarted(event.startDate) && (
-            <button
-              className={styles.button}
-              onClick={() => navigate(`/event-checkout/${id}`)}
+        {/* Conditionally show buttons */}
+        {user && !hasBooked && !isEventStarted(event.startDate) && (
+          <Button
+            className={styles.button}
+            onClick={() => navigate(`/event-checkout/${id}`)}
+          >
+            Reserve a spot {event.price === 0 ? '- Free' : `- Rs. ${event.price}`}
+          </Button>
+        )}
+
+        {user && hasBooked && !isEventStarted(event.startDate) && (
+          <>
+            <Button
+              className={styles.cancelButton}
+              onClick={handleCancelBooking}
+              disabled={isCancelling}
             >
-              Reserve a spot {event.price === 0 ? '- Free' : `- Rs. ${event.price}`}
-            </button>
-          )
-        }
+              {isCancelling ? 'Cancelling...' : 'Cancel Booking'}
+            </Button>
+            {cancelError && <p className={styles.errorMessage}>{cancelError}</p>}
+          </>
+        )}
+
+        {user && hasBooked && isEventStarted(event.startDate) && (
+          <div className={styles.alreadyBookedMessage}>
+            ✅ You have already reserved a spot for this event.
+          </div>
+        )}
+
+        {/* ...rest of your JSX below remains unchanged... */}
 
         <div className={styles.grid}>
           {/* Left Column */}

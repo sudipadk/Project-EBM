@@ -78,3 +78,23 @@
     margin: 10px 0;
   }
   
+  .cancelButton {
+  background-color: #e53935; /* red */
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin-top: 10px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.cancelButton:disabled {
+  background-color: #f9bdbb;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  color: red;
+  margin-top: 8px;
+}

@@ -15,33 +15,51 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const createBooking = asyncHandler(async (req, res) => {
   const { eventId, phone } = req.body;
-
   const user = req.account; // from verifyJWT middleware
 
   if (!eventId) {
     throw new ApiError(400, "Event ID is required.");
   }
 
-  // Prevent duplicate booking
-  const alreadyBooked = await Booking.findOne({
+  // Find existing booking (if any)
+  const existingBooking = await Booking.findOne({
     eventId,
     userId: user._id,
   });
 
-  if (alreadyBooked) {
-    throw new ApiError(409, "You have already booked this event.");
+  if (existingBooking) {
+    if (existingBooking.status === "cancelled") {
+      // Check time difference from cancellation to now
+      const cancelledAt = existingBooking.updatedAt || existingBooking.bookingDate; 
+      // Use updatedAt if you update on cancel, else fallback to bookingDate
+
+      const now = new Date();
+      const diffMs = now - new Date(cancelledAt);
+      const diffHours = diffMs / (1000 * 60 * 60);
+
+      if (diffHours < 1) {
+        throw new ApiError(400, "You can re-book only after 1 hour from cancellation.");
+      }
+      // else: allow booking by continuing below
+    } else {
+      // Booking is confirmed or pending
+      throw new ApiError(409, "You have already booked this event.");
+    }
   }
 
+  // Create new booking
   const booking = await Booking.create({
     eventId,
     userId: user._id,
     name: user.name,
     email: user.email,
     phone,
+    status: "confirmed",  // or "pending" if payment is needed first
   });
 
   res.status(201).json(new ApiResponse(201, booking, "Booking successful"));
 });
+
 
 
 // GET: Fetch all past events booked by a user
@@ -110,10 +128,13 @@ export const getEventBookingsForCompany = asyncHandler(async (req, res) => {
     throw new ApiError(403, "You are not authorized to view bookings for this event.");
   }
 
-  const bookings = await Booking.find({ eventId }).populate("userId", "name email phone profileImg");
+  const bookings = await Booking.find({ eventId, status: { $ne: "cancelled" } }) // exclude cancelled
+    .populate("userId", "name email phone profileImg")
+    .sort({ bookingDate: -1 });
 
   res.status(200).json(new ApiResponse(200, bookings, "Bookings fetched successfully."));
 });
+
 
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -162,3 +183,64 @@ export const createCheckoutSession = async (req, res) => {
     res.status(500).json({ error: 'Stripe session creation failed' });
   }
 };
+
+
+//check bookings of an user:
+export const checkBooking = asyncHandler(async (req, res) => {
+  const { userId, eventId } = req.query;
+
+  if (!userId || !eventId) {
+    throw new ApiError(400, "Missing userId or eventId");
+  }
+
+  const booking = await Booking.findOne({ userId, eventId });
+
+  return res.status(200).json(new ApiResponse(200, { booked: !!booking }, "Booking status checked."));
+});
+
+export const cancelBooking = asyncHandler(async (req, res) => {
+  const user = req.account;
+  const { eventId } = req.query;
+
+  if (!eventId) {
+    throw new ApiError(400, "Event ID is required to cancel booking.");
+  }
+
+  // Find the booking
+  const booking = await Booking.findOne({ userId: user._id, eventId });
+  if (!booking) {
+    throw new ApiError(404, "Booking not found.");
+  }
+
+  // Find the event to check start date/time
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new ApiError(404, "Event not found.");
+  }
+
+  // Calculate the difference between now and event startDate + startTime
+  // Assuming event.startDate is a Date string and event.startTime is "HH:mm" or similar
+  const eventStartDate = new Date(event.startDate);
+  
+  if (event.startTime) {
+    const [hours, minutes] = event.startTime.split(":").map(Number);
+    eventStartDate.setHours(hours, minutes, 0, 0);
+  }
+
+  const now = new Date();
+  const diffMs = eventStartDate - now; // difference in milliseconds
+  const diffHours = diffMs / (1000 * 60 * 60);
+
+  if (diffHours < 24) {
+    throw new ApiError(400, "Cancellation period has passed. You can only cancel at least 24 hours before the event start.");
+  }
+
+  // Option 1: Physically delete the booking
+  // await Booking.deleteOne({ _id: booking._id });
+
+  // Option 2: Soft cancel by updating status
+  booking.status = "cancelled";
+  await booking.save();
+
+  return res.status(200).json(new ApiResponse(200, { cancelled: true }, "Booking cancelled successfully."));
+});

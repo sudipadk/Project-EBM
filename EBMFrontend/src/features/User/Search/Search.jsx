@@ -211,7 +211,7 @@ const EventSearch = () => {
                     <EventCard
                       key={event._id}
                       eventTitle={event.eventTitle}
-                      organizer={event.createdBy?.role === "company" ? event.createdBy.id.name : event.createdBy.id.name} // fallback safe
+                      organizer={event.createdBy?.id?.companyName || "Unknown Organizer"}
                       address={event.address}
                       startDate={event.startDate}
                       endDate={event.endDate}
