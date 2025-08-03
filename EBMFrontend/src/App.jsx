@@ -36,6 +36,8 @@ import AdminChangePassword from "./pages/Admin/AdminChangePassword";
 import VerifyCompany from "./pages/Admin/VerifyCompany";
 import EventBookings from "./features/Organization/Event/EventBookings";
 import EventEdit from "./features/Organization/Event/EventEdit";
+import OrganizationProfile from "./features/Organization/OrganizationProfile";
+import EventTicket from "./features/User/Event/EventTicket";
 
 
 
@@ -65,6 +67,7 @@ function App() {
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/search" element={<Search />} />
             <Route path="/event/:id" element={<EventDetails />} />
+            <Route path="/orgProfileCompletePage" element={<OrganizationProfile />} />
 
             {/* ✅ Protected User Routes */}
             <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
@@ -73,6 +76,7 @@ function App() {
               <Route path="/events" element={<EventList />} />
               <Route path="/event-checkout/:id" element={<EventCheckout />} />
               <Route path="/event-registration-success" element={<EventRegistrationSuccess />} />
+              <Route path="/event-ticket/:bookingId" element={<EventTicket />} />
             </Route>
               {/* Add more user-specific protected routes here */}
 
@@ -82,7 +86,7 @@ function App() {
               <Route path="/org/Dashboard" element={<DashboardPage />} />
               <Route path="/org/orgProfile" element={<CompanyProfileView />} />
               <Route path="/org/postEvent" element={<PostEvent />} />
-              <Route path="/events/:id/edit" element={<EventEdit />} />
+              <Route path="/org/edit-event/:id" element={<EventEdit />} />
               <Route path="/company/events/:id/bookings" element={<EventBookings />} />
               {/* <Route path="/org/orgProfile" element={<ProfilePage />} /> */}
               {/* <Route path="/org/orgProfile" element={<Profile />} /> */}
