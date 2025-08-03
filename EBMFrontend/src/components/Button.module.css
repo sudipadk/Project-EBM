@@ -38,6 +38,18 @@
   --color: var(--accent90);
 }
 
+.warning {
+  --color: var(--warning90);
+}
+
+.error {
+  --color: var(--error90);
+}
+
+.information {
+  --color: var(--information90);
+}
+
 /* fill variants */
 
 .fill {

@@ -18,39 +18,46 @@ const ImageUpload = ({ id, ImgUploadText, onChange, className }) => {
     }
   }, [imgFile]);
 
-  const handleChange = (e) => {
-    const file = e.target.files?.[0] || null;
+const handleImageChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const previewUrl = URL.createObjectURL(file);
+    setPreview(previewUrl);
     setImgFile(file);
-  };
+
+    // ✅ Send just the file, not the event
+    onChange && onChange(file);
+  }
+};
+
 
   return (
     <div className={cns(styles.uploadWrapper, className, "")}>
       <label className={styles.uploadButton} htmlFor={id}>
         {preview ? (
           <div className={styles.previewContainer}>
-          <img src={preview} alt="Preview" className={styles.previewImage} />
-          <div className={styles.overlay}>
-            <span>Change Image</span>
+            <img src={preview} alt="Preview" className={styles.previewImage} />
+            <div className={styles.overlay}>
+              <span>Change Image</span>
+            </div>
           </div>
-        </div>
         ) : (
           <div className={styles.uploadText}>
             <IconUpload />
             <h3>{ImgUploadText}</h3>
           </div>
         )}
-  
+
         <input
           type="file"
           id={id}
           accept="image/*"
-          onChange={handleChange}
+          onChange={handleImageChange}
           className={styles.fileInput}
         />
       </label>
     </div>
   );
-  
 };
 
 export default ImageUpload;
