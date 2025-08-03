@@ -7,6 +7,7 @@ import {
   deleteEvent,
   searchEvents,
   getCompanyEvents,
+  getNearbyEvents
 } from "../controllers/event.controller.js";
 
 import { upload } from "../middlewares/multer.middleware.js";
@@ -51,6 +52,7 @@ router.get(
 
 
 // ✅ Public routes
+router.get("/nearby", getNearbyEvents);
 router.get("/search", searchEvents);
 router.get("/", getAllEvents);
 router.get("/:id", getSingleEvent);

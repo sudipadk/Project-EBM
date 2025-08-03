@@ -1,13 +1,10 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
-import fs from "fs";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { generateAccessAndRefreshToken } from "../middlewares/auth.middleware.js";
 import User from "../models/user.models.js";
-import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
-
 // ✅ Register User
 const registerUser = asyncHandler(async (req, res) => {
   const { username, name, email, password } = req.body;
@@ -208,8 +205,10 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
   // ✅ Local file system image handling
   if (req.file) {
-    const relativePath = req.file.path.replace(/\\/g, "/");
-    updateData.profileImage = relativePath;
+    const filename = req.file.filename;
+    const imageUrl = `${req.protocol}://${req.get("host")}/uploads/${filename}`;
+    updateData.profileImg = imageUrl;
+
   }
 
   const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
