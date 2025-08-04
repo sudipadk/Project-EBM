@@ -8,9 +8,7 @@ import * as h3 from "h3-js";
 
 // CREATE EVENT
 const createEvent = asyncHandler(async (req, res) => {
-  // Destructure all fields from req.body, which is populated by Multer
-// console.log("Creating event with data:", req.body);
-//   console.log("Uploaded file:", req.file);
+
   const {
     eventTitle,
     eventDescription,
@@ -22,7 +20,7 @@ const createEvent = asyncHandler(async (req, res) => {
     price,
     eventType,
     tags,
-    latitude, // Use 'latitude' and 'longitude' to match the frontend form fields
+    latitude, 
     longitude,
   } = req.body;
 
@@ -39,8 +37,8 @@ const createEvent = asyncHandler(async (req, res) => {
     !startTime ||
     !endTime ||
     !eventType ||
-    !latitude || // Check if latitude is falsy (empty string, null, undefined)
-    !longitude // Check if longitude is falsy
+    !latitude ||
+    !longitude
   ) {
     throw new ApiError(400, "Missing required fields (including lat/lng).");
   }
@@ -48,12 +46,10 @@ const createEvent = asyncHandler(async (req, res) => {
   // The uploaded file is available via req.file after Multer runs
   const bannerFile = req.file;
 
-  // Add validation to ensure a banner file was uploaded
   if (!bannerFile) {
     throw new ApiError(400, "Event banner image is required.");
   }
 
-  // Assuming your multer middleware saves the file and provides a path
   const bannerUrl = `${req.protocol}://${req.get("host")}/uploads/${bannerFile.filename}`;
 
   const tagList = Array.isArray(tags)
@@ -67,7 +63,7 @@ const createEvent = asyncHandler(async (req, res) => {
     eventDescription,
     address,
     location: {
-      latitude: parseFloat(latitude), // Use parseFloat for more precise conversion
+      latitude: parseFloat(latitude), 
       longitude: parseFloat(longitude),
       // h3Index will be set automatically by the pre-save hook
     },
@@ -111,12 +107,6 @@ const getNearbyEvents = asyncHandler(async (req, res) => {
   // Convert user's location to an H3 index at the specified resolution
   const userH3Index = h3.latLngToCell(userLatitude, userLongitude, searchResolution);
 
-  // Determine the K-ring distance based on the desired radius and resolution
-  // This is a crucial part for accuracy. The `gridDisk` (k-ring) parameter `k`
-  // represents the number of hexagonal rings. We need to estimate `k` from `radiusKm`.
-  // The average cell edge length varies by resolution.
-  // Below is a lookup table for approximate average edge lengths at specific resolutions in meters.
-  // Source: https://h3geo.org/docs/core-library/h3api/h3GetHexArea/
   const resolutionToApproxKm = {
     0: 1100.0, 1: 420.0, 2: 160.0, 3: 61.0, 4: 23.0,
     5: 8.9, 6: 3.4, 7: 1.3, 8: 0.49, 9: 0.19, // 190 meters avg edge length for res 9
@@ -124,16 +114,13 @@ const getNearbyEvents = asyncHandler(async (req, res) => {
   };
   const approxCellEdgeKm = resolutionToApproxKm[searchResolution] || 0.19; // Default to res 9 if not found
 
-  // Calculate `k` based on radiusKm and approximate cell edge length.
-  // A cell's "radius" is roughly its edge length. We want enough rings to cover the desired radius.
-  // Add a small buffer (e.g., +1) to ensure the full radius is covered.
   let kRingDistance = Math.ceil(searchRadius / approxCellEdgeKm);
   kRingDistance = Math.max(0, kRingDistance); // Ensure k is not negative
 
   // Get all H3 indexes within the specified K-Ring distance
   const nearbyH3Indexes = h3.gridDisk(userH3Index, kRingDistance);
 
-  // Query MongoDB for events whose h3Index is in the nearbyH3Indexes array
+
   const events = await Event.find({
     "location.h3Index": { $in: nearbyH3Indexes }, // Querying the nested h3Index
     startDate: { $gte: new Date() }, // Only show future events
@@ -149,8 +136,6 @@ const getNearbyEvents = asyncHandler(async (req, res) => {
 
 
 
-
-// Other controllers (unchanged logic, with minor cleanups)
 const getAllEvents = asyncHandler(async (req, res) => {
   const events = await Event.find()
     .populate({

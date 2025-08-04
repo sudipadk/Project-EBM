@@ -2,53 +2,81 @@ import { useState } from "react";
 import styles from "./EditTab.module.css";
 import Button from "../../../components/Button.jsx";
 import InputField from "../../../components/InputField.jsx";
-// import RadioGroup from "../../../component/RadioGroup.jsx";
-// import TextArea from "../../../component/TextArea.jsx";
-// import MultiSelect from "../../../component/MultiSelect.jsx";
-// import { SKILL_OPTIONS } from "../../../constants/constants.js";
-import { IconCross } from "../../../components/icons/IconCross.jsx";
 import { IconInstagram } from "../../../components/icons/IconInstagram.jsx";
 import { IconFacebook } from "../../../components/icons/IconFacebook.jsx";
 import { IconX } from "../../../components/icons/IconX.jsx";
 import ImageUpload from "../../../components/ImageUpload.jsx";
+import { AuthProvider } from "../../../context/AuthContext.jsx";
+
+import { useContext } from "react";
+import axios from "axios";
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData();
+
+  // Append fields (exclude email)
+  formData.append("orgName", orgName);
+  formData.append("district", district);
+  formData.append("address", address);
+  formData.append("phone", phone);
+  formData.append("foundedYear", foundedYear);
+  formData.append("firstName", firstName);
+  formData.append("sizeType", sizeType);
+  formData.append("minValue", minValue);
+  if (sizeType === "range") formData.append("maxValue", maxValue);
+  formData.append("about", about);
+  formData.append("instagram", instagram);
+  formData.append("facebook", facebook);
+  formData.append("twitter", twitter);
+
+  if (companyLogo) formData.append("companyLogo", companyLogo);
+  if (companyCover) formData.append("companyCover", companyCover);
+
+  try {
+    const { token } = useContext(AuthProvider); // You must get accessToken from context
+
+    const response = await axios.put(
+      "http://localhost:4000/api/v1/companies/update",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+        withCredentials: true,
+      }
+    );
+
+    console.log("✅ Company Updated:", response.data);
+    // Optionally show toast or navigate
+  } catch (error) {
+    console.error("❌ Update failed:", error.response?.data || error.message);
+    // Optionally show error to user
+  }
+};
+
+
+
 
 export default function EditTab() {
-  // 🟢 Basic Details
   const [orgName, setOrgName] = useState("");
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [foundedYear, setFoundedYear] = useState("");
-
   const [firstName, setFirstName] = useState("");
-  const [multipleValues, setMultipleValues] = useState([]);
   const [sizeType, setSizeType] = useState("fixed");
   const [minValue, setMinValue] = useState("");
   const [maxValue, setMaxValue] = useState("");
   const [about, setAbout] = useState("");
-  const [benefits, setBenefits] = useState("");
-
   const [instagram, setInstagram] = useState("");
   const [facebook, setFacebook] = useState("");
   const [twitter, setTwitter] = useState("");
-
   const [companyLogo, setCompanyLogo] = useState(null);
   const [companyCover, setCompanyCover] = useState(null);
-
-  const handleMultipleSelect = (options) => {
-    setMultipleValues(options);
-  };
-
-  const handleSizeTypeChange = (value) => {
-    setSizeType(value);
-    if (value === "fixed") setMaxValue("");
-  };
-
-  const sizeOptions = [
-    { value: "fixed", label: "Fixed" },
-    { value: "range", label: "Range" },
-  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -60,12 +88,10 @@ export default function EditTab() {
       email,
       foundedYear,
       firstName,
-      skills: multipleValues,
       sizeType,
       minValue,
       maxValue,
       about,
-      benefits,
       instagram,
       facebook,
       twitter,
@@ -118,100 +144,70 @@ export default function EditTab() {
         <div className={styles.companyInfo}>
           <h2>Company Information</h2>
           <div className={styles.ci_container}>
-            <div className={styles.top}>
-              <div className={styles.inputfield}>
-                <label>Owners Name<span className={styles.requiredAsterisk}>*</span></label>
-                <InputField placeholder="Enter Organization's Owners Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <div className={styles.inputfield}>
+              <label>Owner's Name<span className={styles.requiredAsterisk}>*</span></label>
+              <InputField placeholder="Enter Owner's Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            </div>
+
+          <div className={styles.middle}>
+            <div className={styles.companySize}>
+              <label className={styles.inputLabel}>Company Size</label>
+              <div className={styles.radioGroup}>
+                <label>
+                  <input
+                    type="radio"
+                    name="sizeType"
+                    value="fixed"
+                    checked={sizeType === "fixed"}
+                    onChange={(e) => setSizeType(e.target.value)}
+                  />
+                  Fixed
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="sizeType"
+                    value="range"
+                    checked={sizeType === "range"}
+                    onChange={(e) => setSizeType(e.target.value)}
+                  />
+                  Range
+                </label>
               </div>
 
-              <div className={styles.selectfield}>
-                <label>Specialities<span className={styles.requiredAsterisk}>*</span></label>
-                <MultiSelect
-                  options={SKILL_OPTIONS}
-                  placeholder="Select skills"
-                  onChange={handleMultipleSelect}
-                  defaultValues={multipleValues}
-                />
-              </div>
-
-              <div className={styles.selectedTags}>
-                <h2>Selected Specialities</h2>
-                <div className={styles.tagsContainer}>
-                  {multipleValues.length > 0 ? (
-                    multipleValues.map((option) => (
-                      <span key={option.value} className={styles.tag}>
-                        {option.label}
-                        <button
-                          className={styles.removeBtn}
-                          onClick={() =>
-                            setMultipleValues((prev) =>
-                              prev.filter((item) => item.value !== option.value)
-                            )
-                          }
-                        >
-                          <IconCross />
-                        </button>
-                      </span>
-                    ))
-                  ) : (
-                    <span>No options selected</span>
-                  )}
+              <div className={styles.minmax}>
+                <div className={styles.inputWrapper}>
+                  <label>Minimum<span className={styles.requiredAsterisk}>*</span></label>
+                  <InputField
+                    layout="sm"
+                    value={minValue}
+                    onChange={(e) => setMinValue(e.target.value)}
+                    placeholder="e.g. 10"
+                  />
+                </div>
+                <div className={styles.inputWrapper}>
+                  <label>Maximum</label>
+                  <InputField
+                    layout="sm"
+                    value={maxValue}
+                    onChange={(e) => setMaxValue(e.target.value)}
+                    placeholder="e.g. 50"
+                    disabled={sizeType === "fixed"}
+                    className={sizeType === "fixed" ? styles.disabledInput : ""}
+                  />
                 </div>
               </div>
             </div>
-
-            <div className={styles.middle}>
-              <div className={styles.companySize}>
-                <label className={styles.inputLabel}>Company Size</label>
-                <RadioGroup
-                  options={sizeOptions}
-                  name="sizeType"
-                  selectedValue={sizeType}
-                  onChange={handleSizeTypeChange}
-                />
-
-                <div className={styles.minmax}>
-                  <div className={styles.inputWrapper}>
-                    <label>Minimum<span className={styles.requiredAsterisk}>*</span></label>
-                    <InputField
-                      layout="sm"
-                      value={minValue}
-                      onChange={(e) => setMinValue(e.target.value)}
-                      placeholder="eg. 10000"
-                    />
-                  </div>
-
-                  <div className={styles.inputWrapper}>
-                    <label>Maximum</label>
-                    <InputField
-                      layout="sm"
-                      value={maxValue}
-                      onChange={(e) => setMaxValue(e.target.value)}
-                      placeholder="eg. 20000"
-                      disabled={sizeType === "fixed"}
-                      className={sizeType === "fixed" ? styles.disabledInput : ""}
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.about}>
-                <label>About<span className={styles.requiredAsterisk}>*</span></label>
-                <TextArea
-                  value={about}
-                  onChange={(e) => setAbout(e.target.value)}
-                  placeholder="Describe about your company"
-                  rows={4}
-                />
-              </div>
-            </div>
-
-            <div className={styles.bottom}>
-              <label>Benefits<span className={styles.requiredAsterisk}>*</span></label>
-              <TextArea
-                value={benefits}
-                onChange={(e) => setBenefits(e.target.value)}
-                placeholder="eg. Competitive Salary and equity package"
+          </div>
+          
+          <div className={styles.textAreaGroup}>
+              <label>About<span className={styles.requiredAsterisk}>*</span></label>
+              <textarea
+                value={about}
+                onChange={(e) => setAbout(e.target.value)}
+                placeholder="Describe your company"
                 rows={4}
+                className={styles.textarea}
               />
             </div>
           </div>
@@ -223,16 +219,15 @@ export default function EditTab() {
           <div className={styles.sp_container}>
             <div className={styles.social}>
               <IconInstagram />
-              <InputField placeholder="eg. username" layout="fw" value={instagram} onChange={(e) => setInstagram(e.target.value)} />
+              <InputField placeholder="e.g. instagram_username" layout="fw" value={instagram} onChange={(e) => setInstagram(e.target.value)} />
             </div>
-
             <div className={styles.social}>
               <IconFacebook />
-              <InputField placeholder="eg. username" layout="fw" value={facebook} onChange={(e) => setFacebook(e.target.value)} />
+              <InputField placeholder="e.g. facebook_username" layout="fw" value={facebook} onChange={(e) => setFacebook(e.target.value)} />
             </div>
             <div className={styles.social}>
               <IconX />
-              <InputField placeholder="eg. username" layout="fw" value={twitter} onChange={(e) => setTwitter(e.target.value)} />
+              <InputField placeholder="e.g. twitter_username" layout="fw" value={twitter} onChange={(e) => setTwitter(e.target.value)} />
             </div>
           </div>
         </div>
@@ -241,23 +236,21 @@ export default function EditTab() {
         <div className={styles.brandAssets}>
           <h2>Brand Assets</h2>
           <div className={styles.ba_container}>
-            <div className={styles.addPhoto}>
-              <div className={styles.logoContainer}>
-                <ImageUpload
-                  id="companyLogo"
-                  shape="circle"
-                  imgFile={companyLogo}
-                  onChange={(file) => setCompanyLogo(file)}
-                />
-                <div className={styles.rightSide}>
-                  <label>Company Logo</label>
-                  <Button type="button" layout="xs" color="neutralLight" fill="outline" onClick={() => setCompanyLogo(null)}>
-                    Remove
-                  </Button>
-                </div>
+            <div className={styles.logoContainer}>
+              <ImageUpload
+                id="companyLogo"
+                shape="circle"
+                imgFile={companyLogo}
+                onChange={(file) => setCompanyLogo(file)}
+              />
+              <div className={styles.rightSide}>
+                <label>Company Logo</label>
+                <Button type="button" layout="xs" color="neutralLight" fill="outline" onClick={() => setCompanyLogo(null)}>
+                  Remove
+                </Button>
               </div>
-              <span>Recommended: Square image, at least 300x300 pixels, JPG or PNG format</span>
             </div>
+            <span>Recommended: Square image, at least 300x300px, JPG or PNG</span>
 
             <div className={styles.coverContainer}>
               <label>Cover Photo</label>

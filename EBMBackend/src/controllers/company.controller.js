@@ -189,6 +189,7 @@ const updateCompany = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, company, "Company updated successfully"));
 });
 
+
 // CHANGE PASSWORD
 const changeCompanyPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;

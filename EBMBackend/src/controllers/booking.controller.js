@@ -1,17 +1,12 @@
 import { Booking } from "../models/booking.models.js";
 import Event from "../models/event.models.js";
-
-
 import Stripe from "stripe";
 import dotenv from "dotenv";
 dotenv.config();
 
-
-
 import { ApiError } from "../utils/ApiErrorHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-
 
 export const createBooking = asyncHandler(async (req, res) => {
   const { eventId, phone } = req.body;
@@ -30,7 +25,7 @@ export const createBooking = asyncHandler(async (req, res) => {
   if (existingBooking) {
     if (existingBooking.status === "cancelled") {
       // Check time difference from cancellation to now
-      const cancelledAt = existingBooking.updatedAt || existingBooking.bookingDate; 
+      const cancelledAt = existingBooking.updatedAt || existingBooking.bookingDate;
       // Use updatedAt if you update on cancel, else fallback to bookingDate
 
       const now = new Date();
@@ -142,43 +137,69 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 export const createCheckoutSession = async (req, res) => {
 
   console.log("💡 Incoming data to Stripe session:", req.body);
-  
+
   try {
     const { eventTitle, price, banner } = req.body;
-    try {    
-    
-        const imageUrl = banner 
-      ? `http://localhost:4000/uploads/${banner}` 
-      : undefined;
+    try {
+
+      // const imageUrl = banner
+      //   ? http://localhost:4000/uploads/${banner}
+      //   : undefined;
+
+      //   const session = await stripe.checkout.sessions.create({
+      //     payment_method_types: ['card'],
+      //     mode: 'payment',
+      //     line_items: [
+      //     {
+      //       price_data: {
+      //         currency: 'usd',
+      //         product_data: {
+      //       name: eventTitle,
+      //       ...(imageUrl && { images: [imageUrl] }), // <-- Add only if exists
+      //     },
+      //         unit_amount:  Math.round(Number(price) * 100),
+      //       },
+      //       quantity: 1,
+      //     },
+      //   ],
+      //   success_url: 'http://localhost:5173/event-registration-success',
+      //   cancel_url: 'http://localhost:5173/event-checkout/cancel',
+      // });
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         mode: 'payment',
         line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-          name: eventTitle,
-          ...(imageUrl && { images: [imageUrl] }), // <-- Add only if exists
-        },
-            unit_amount:  Math.round(Number(price) * 100),
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: eventTitle,
+                ...(imageUrl && { images: [imageUrl] }),
+              },
+              unit_amount: Math.round(Number(price) * 100),
+            },
+            quantity: 1,
           },
-          quantity: 1,
+        ],
+        metadata: {
+          eventId: String(req.body.eventId),
+          userId: String(req.account._id),
         },
-      ],
-      success_url: 'http://localhost:5173/event-registration-success',
-      cancel_url: 'http://localhost:5173/event-checkout/cancel',
-    });
+        success_url: 'http://localhost:5173/event-registration-success?session_id={CHECKOUT_SESSION_ID}',
+        cancel_url: 'http://localhost:5173/event-checkout/cancel',
+      });
 
-    console.log("✅ Stripe session created:", session.url);
-    res.status(200).json({ checkoutUrl: session.url });
-  } catch (stripeErr) {
+
+
+      console.log("✅ Stripe session created:", session.url);
+      res.status(200).json({ checkoutUrl: session.url });
+    } catch (stripeErr) {
       console.error("❌ Stripe error:", stripeErr.message);
       res.status(500).json({ error: 'Stripe session creation failed' });
-  }
- 
-} catch (err) {
+    }
+
+  } catch (err) {
     console.error("❌ Stripe checkout error:", err.message);
     res.status(500).json({ error: 'Stripe session creation failed' });
   }
@@ -193,7 +214,7 @@ export const checkBooking = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Missing userId or eventId");
   }
 
-  const booking = await Booking.findOne({ userId, eventId });
+  const booking = await Booking.findOne({ userId, eventId, status: { $ne: "cancelled" } });
 
   return res.status(200).json(new ApiResponse(200, { booked: !!booking }, "Booking status checked."));
 });
@@ -221,7 +242,7 @@ export const cancelBooking = asyncHandler(async (req, res) => {
   // Calculate the difference between now and event startDate + startTime
   // Assuming event.startDate is a Date string and event.startTime is "HH:mm" or similar
   const eventStartDate = new Date(event.startDate);
-  
+
   if (event.startTime) {
     const [hours, minutes] = event.startTime.split(":").map(Number);
     eventStartDate.setHours(hours, minutes, 0, 0);
@@ -244,3 +265,58 @@ export const cancelBooking = asyncHandler(async (req, res) => {
 
   return res.status(200).json(new ApiResponse(200, { cancelled: true }, "Booking cancelled successfully."));
 });
+
+
+
+
+export const confirmPaidBooking = asyncHandler(async (req, res) => {
+  const { sessionId } = req.body;
+  const user = req.account;
+
+  if (!sessionId) {
+    throw new ApiError(400, "Missing sessionId");
+  }
+
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  const eventId = session.metadata?.eventId;
+  // const userId = session.metadata?.userId;
+  const userId = new mongoose.Types.ObjectId(session.metadata?.userId);
+
+
+  if (!eventId || !userId) {
+    throw new ApiError(400, "Invalid session metadata");
+  }
+
+  // Prevent duplicate bookings
+  const existing = await Booking.findOne({ eventId, userId });
+  if (existing) {
+    return res.status(200).json(new ApiResponse(200, existing, "Booking already exists."));
+  }
+
+  const booking = await Booking.create({
+    eventId,
+    userId,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    status: "confirmed"
+  });
+
+  res.status(201).json(new ApiResponse(201, booking, "Booking confirmed"));
+});
+
+// booking.routes.js or similar
+export const ticketBooking = async (req, res) => {
+  const { bookingId } = req.params;
+
+  try {
+    const booking = await Booking.findById(bookingId).populate("eventId");
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+    res.json(booking);
+  } catch (error) {
+    console.error("Error fetching booking", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

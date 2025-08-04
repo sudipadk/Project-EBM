@@ -51,6 +51,23 @@ const EventDetails = () => {
     checkBooking();
   }, [user, accessToken, id]);
 
+
+  useEffect(() => {
+    const sessionId = new URLSearchParams(window.location.search).get("session_id");
+    if (!sessionId) return;
+
+    axios.post(`http://localhost:4000/api/v1/registrations/confirm-paid-booking`,
+      { sessionId },
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    )
+      .then((res) => {
+        console.log("Booking created:", res.data);
+      })
+      .catch((err) => {
+        console.error("Booking creation failed:", err.response?.data || err.message);
+      });
+  }, [accessToken]);
+
   const handleCancelBooking = async () => {
     setIsCancelling(true);
     setCancelError('');
@@ -127,12 +144,22 @@ const EventDetails = () => {
         )}
 
         {user && hasBooked && isEventStarted(event.startDate) && (
-          <div className={styles.alreadyBookedMessage}>
-            ✅ You have already reserved a spot for this event.
-          </div>
-        )}
+          <>
+            <div className={styles.alreadyBookedMessage}>
+              You have already reserved a spot for this event.
+            </div>
 
-        {/* ...rest of your JSX below remains unchanged... */}
+            {/* View Ticket only if current date < event end date */}
+            {new Date() < new Date(event.endDate) && (
+              <Button
+                className={styles.button}
+                onClick={() => navigate(`/event-ticket/${id}`)}
+              >
+                View Ticket
+              </Button>
+            )}
+          </>
+        )}
 
         <div className={styles.grid}>
           {/* Left Column */}
@@ -203,7 +230,18 @@ const EventDetails = () => {
             <div className={styles.section}>
               <h2>Price</h2>
               <p>{event.price === 0 ? "Free" : `Rs. ${event.price}`}</p>
+
+              {user && hasBooked && new Date() < new Date(event.endDate) && (
+                <Button
+                  className={styles.downloadButton}
+                  onClick={() => navigate(`/event-ticket/${id}`)}
+                >
+                  🎫 Download Ticket
+                </Button>
+              )}
+
             </div>
+
           </div>
         </div>
       </div>

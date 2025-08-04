@@ -54,7 +54,7 @@ const EditProfilePage = () => {
       data.append("phone", formData.phone);
       data.append("address", formData.address);
       if (imageFile) {
-        data.append("image", imageFile);
+        data.append("profileImage", imageFile);
       }
 
       const res = await fetch("http://localhost:4000/api/v1/users/profile", {

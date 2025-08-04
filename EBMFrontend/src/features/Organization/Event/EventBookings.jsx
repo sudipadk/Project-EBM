@@ -36,7 +36,18 @@ export default function EventBookings() {
             },
           }
         );
-        setEventStartTime(new Date(eventRes.data.data.startDate + "T" + eventRes.data.data.startTime));
+
+        const startDateStr = eventRes.data.data.startDate; // e.g. "2025-08-12T00:00:00.000Z"
+        const startTimeStr = eventRes.data.data.startTime; // e.g. "09:00"
+
+        // Parse date and override time with startTime
+        const startDateObj = new Date(startDateStr);
+        const [hours, minutes] = startTimeStr.split(":").map(Number);
+
+        startDateObj.setHours(hours, minutes, 0, 0);
+
+        setEventStartTime(startDateObj);
+        console.log("Event start time:", startDateObj);
       } catch (err) {
         console.error("Error fetching bookings or event data", err);
       } finally {

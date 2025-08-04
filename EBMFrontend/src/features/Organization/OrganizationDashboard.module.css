@@ -1,20 +1,58 @@
-.mainWrapper{
-    margin: 0 auto;
-    margin-top: 6.2rem;
-    color:white;
-    max-width: var(--max-width);
+.mainWrapper {
+  padding: 2rem;
+  margin-top: var(--nav-height);
 }
 
-.UploadPan{
-    width: 30rem;
-    height: 30rem;
-    cursor: pointer;
-    background-color: var(--neutral30);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.pageTitle {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
 }
 
-.pan{
-    display: none;
+.statsGrid {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.statCard {
+  flex: 1;
+  background: #f3f4f6;
+  padding: 1.2rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.chartSection {
+  margin-top: 3rem;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.eventListSection {
+  margin-top: 3rem;
+}
+
+.eventCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.eventCard {
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.8rem;
+  background-color: #fafafa;
+}
+
+.completeProfileSection {
+  background: #fff3cd;
+  padding: 1rem;
+  border: 1px solid #ffeeba;
+  border-radius: 0.8rem;
+  margin-top: 1rem;
 }

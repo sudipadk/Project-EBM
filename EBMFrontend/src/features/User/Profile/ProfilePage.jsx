@@ -19,7 +19,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("about");
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showEditTab, setShowEditTab] = useState(false); // ✅ state to show/hide Edit tab
+  const [showEditTab, setShowEditTab] = useState(false);
   const { accessToken } = useAuth();
 
   const api = axios.create({
@@ -54,9 +54,9 @@ export default function ProfilePage() {
     ? `${userData.address.street || ""}, ${userData.address.city || ""}, ${userData.address.district || ""}, ${userData.address.province || ""}`
     : "Unknown Location";
 
-  const avatar = userData.profileImage?.trim()
-  ? `http://localhost:4000/${userData.profileImage}`
-  : "https://avatars.githubusercontent.com/u/1?v=4";
+  const avatar = userData.profileImg?.trim()
+    ? userData.profileImg
+    : "https://ui-avatars.com/api/?name=" + encodeURIComponent(userData.name || "User");
 
   return (
     <>
@@ -67,13 +67,13 @@ export default function ProfilePage() {
             <img src={avatar} alt="avatar" className={styles.avatar} />
             <div>
               <h2 className={styles.name}>{userData.name || "Full Name"}</h2>
-              <p className={styles.location}>{fullAddress}</p>
+              <p className={styles.location}><IconLocationPinned /> {fullAddress}</p>
             </div>
           </div>
           <Button
             onClick={() => {
-              setShowEditTab(true); // ✅ reveal Edit tab
-              setActiveTab("edit"); // ✅ switch to Edit tab
+              setShowEditTab(true);
+              setActiveTab("edit");
             }}
             layout="fit"
             icon={<IconUserProfile />}
@@ -86,7 +86,7 @@ export default function ProfilePage() {
         <div className={styles.tabsContainer}>
           <div className={styles.tabs}>
             {["about", "events", "history"]
-              .concat(showEditTab ? ["edit"] : []) // ✅ conditionally include Edit tab
+              .concat(showEditTab ? ["edit"] : [])
               .map((tab) => (
                 <button
                   key={tab}
@@ -104,26 +104,24 @@ export default function ProfilePage() {
           {activeTab === "about" && (
             <div className={styles.aboutContent}>
               <div className={styles.aboutLeft}>
-                <div className={styles.introSection}>
-                  <h2>About {userData.name}</h2>
-                  <div className={styles.aboutText}>
-                    <p>{userData.description || "No description provided."}</p>
-                  </div>
-                </div>
+                <h2>About {userData.name}</h2>
+                <p className={styles.aboutText}>
+                  {userData.description || "No description provided."}
+                </p>
               </div>
 
               <div className={styles.infoAndSocial}>
                 <div className={styles.userOtherInfo}>
-                  <h2>User Information</h2>
+                  <h3>User Information</h3>
                   <div className={styles.infoList}>
-                    <span><IconLocationPinned /> {fullAddress}</span>
                     <span><IconPhone /> {userData.phone || "Not provided"}</span>
                     <span><IconEnvelope /> {userData.email || "Not provided"}</span>
+                    <span><IconLocationPinned /> {fullAddress}</span>
                   </div>
                 </div>
 
                 <div className={styles.socialInfo}>
-                  <h4>Social Media</h4>
+                  <h3>Social Media</h3>
                   <div className={styles.socialsList}>
                     {userData.socialLinks?.instagram && (
                       <a href={userData.socialLinks.instagram} target="_blank" rel="noreferrer">
@@ -148,21 +146,21 @@ export default function ProfilePage() {
 
           {activeTab === "events" && (
             <div className={styles.tabContent}>
-              <h3 className={styles.label}>Your Booked Events</h3>
+              <h3>Your Booked Events</h3>
               <EventsReserved />
             </div>
           )}
 
           {activeTab === "history" && (
             <div className={styles.tabContent}>
-              <h3 className={styles.label}>Past Bookings</h3>
+              <h3>Past Bookings</h3>
               <EventHistory />
             </div>
           )}
 
-          {activeTab === "edit" && showEditTab && ( // ✅ show only if activated
+          {activeTab === "edit" && showEditTab && (
             <div className={styles.tabContent}>
-              <h3 className={styles.label}>Edit Profile Information</h3>
+              <h3>Edit Profile Information</h3>
               <EditInfoTab userData={userData} />
             </div>
           )}

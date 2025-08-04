@@ -4,9 +4,9 @@ import AuthNavBar from "../../components/AuthNavbar";
 import Footer from "../../components/Footer";
 
 import NearbyEvents from "./Landing/NearbyEvents";
-// import MostInvolvedEvents from "./Landing/MostInvolvedEvents";
-// import MostPopularCompanies from "./Landing/MostPopularCompanies";
-// import RecentlyClosedEvents from "./Landing/RecentlyClosedEvents";
+import MostInvolvedEvents from "./Landing/MostInvolvedEvents";
+import MostPopularCompanies from "./Landing/MostPopularCompanies";
+import RecentlyClosedEvents from "./Landing/RecentlyClosedEvents";
 
 import styles from "./UserLanding.module.css";
 
@@ -58,19 +58,15 @@ export default function UserLanding() {
         )}
       </section>
 
-      {/* <section className={styles.sectionWrapper}>
+      <section className={styles.sectionWrapper}>
         <MostInvolvedEvents />
       </section>
 
       <section className={styles.sectionWrapper}>
-        <MostPopularCompanies />
-      </section>
-
-      <section className={styles.sectionWrapper}>
         <RecentlyClosedEvents />
-      </section> */}
+      </section>
 
         <Footer />
     </>
-  );
+  );  
 }
